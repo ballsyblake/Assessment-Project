@@ -724,12 +724,16 @@ export default function adminRoutes() {
         <li>Go to <strong>make.powerautomate.com</strong>, choose <strong>Create</strong>, then <strong>Automated cloud flow</strong>.
           Name it "Club Assessment to OneDrive" and pick the trigger <strong>When a new email arrives (V3)</strong> (Office 365 Outlook).</li>
         <li>In the trigger's settings: Folder ${code('Inbox')}, Include Attachments ${code('Yes')}, Only with Attachments ${code('Yes')}, Subject Filter ${code(MARKER)}.</li>
-        <li>Add <strong>Initialize variable</strong>: Name ${code('FolderPath')}, Type String, Value (as an expression):<br>
-          ${code(`trim(replace(triggerOutputs()?['body/subject'], '${MARKER}', ''))`)}</li>
+        <li>Add <strong>Initialize variable</strong> and fill its three boxes:
+          <ul><li><strong>Name:</strong> type ${code('FolderPath')}</li>
+            <li><strong>Type:</strong> String</li>
+            <li><strong>Value:</strong> click in the box, then the <strong>fx</strong> button (or type / and choose Insert expression), paste
+              ${code(`trim(replace(triggerOutputs()?['body/subject'], '${MARKER}', ''))`)} and choose Add. It should show as a purple chip, not plain text.</li></ul></li>
         <li>Add <strong>Apply to each</strong> over the trigger's ${code('Attachments')}. Inside it, add OneDrive for Business <strong>Create file</strong>:
-          <ul><li>Folder Path (expression): ${code(`concat('/', variables('FolderPath'))`)}</li>
-            <li>File Name: the dynamic value ${code('Attachments Name')}</li>
-            <li>File Content (expression): ${code(`base64ToBinary(items('Apply_to_each')?['contentBytes'])`)}</li></ul></li>
+          <ul><li><strong>Folder Path:</strong> with the <strong>fx</strong> button, ${code(`concat('/', variables('FolderPath'))`)}</li>
+            <li><strong>File Name:</strong> with the dynamic content (lightning) button, ${code('Attachments Name')}</li>
+            <li><strong>File Content:</strong> with the <strong>fx</strong> button, ${code(`base64ToBinary(items('Apply_to_each')?['contentBytes'])`)}</li></ul>
+          If your loop is named differently (for example "Apply to each 1"), change ${code("'Apply_to_each'")} in the File Content expression to match, with underscores for spaces.</li>
         <li>Optional, after the loop: Outlook <strong>Move email (V2)</strong> to a folder such as "Club Assessment copies", using the trigger's Message Id, to keep your inbox clear.</li>
         <li><strong>Save</strong>, then come back to Storage and choose <strong>Send test email</strong>. Within a few minutes ${code('Club Assessment 2027 / Connection test / test.txt')} should appear in your OneDrive.</li>
         <li>Then choose <strong>Copy all existing files</strong> to copy what is already uploaded.</li>
