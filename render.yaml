@@ -1,0 +1,19 @@
+# Render blueprint: free web service. The database is a free Neon Postgres (DATABASE_URL).
+# In Render: New > Blueprint > pick this repository and branch, then fill in the values marked below.
+services:
+  - type: web
+    name: club-assessment
+    runtime: node
+    plan: free
+    region: singapore          # keep the Neon database in Singapore too, so pages stay fast
+    branch: claude/compassionate-wright-4yxte6
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL      # Neon "direct" connection string (not the pooled one)
+        sync: false
+      - key: SITE_PASSWORD     # password for the whole site
+        sync: false
+      - key: SECRET_KEY        # encrypts stored sign-in tokens
+        generateValue: true

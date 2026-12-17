@@ -1,17 +1,21 @@
 // OneDrive copy through Power Automate: queue, email format, size limit, retries.
-import { test, before } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { openDb, sys } from '../src/db.js';
+import { openDb, sys, resetDb, db } from '../src/db.js';
 import { seed } from '../src/seed.js';
 
 let mirror; let mailer;
 before(async () => {
   Object.assign(process.env, { MAIL_TRANSPORT: 'json', MIRROR_TO: 'me@example.org', MIRROR_MAX_MB: '1' });
-  await openDb({ memory: true });
+  // In-memory by default; set DATABASE_URL to run against a Postgres server (wiped first).
+  await openDb({ memory: !process.env.DATABASE_URL });
+  if (process.env.DATABASE_URL) await resetDb();
   await seed({ issueLinks: false });
   mirror = await import('../src/mirror.js');
   mailer = await import('../src/mailer.js');
 });
+
+after(() => db?.close?.());
 
 test('copies are emailed with the OneDrive folder in the subject and a unique file name', async () => {
   const { rows: [f] } = await sys().query(

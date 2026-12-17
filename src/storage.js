@@ -19,7 +19,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { dataDirDefault } from './db.js';
+import { dataDirDefault, usingPostgresServer, kvGet, kvSet } from './db.js';
 import { baseUrl } from './auth.js';
 
 const GRAPH = () => process.env.GRAPH_BASE ?? 'https://graph.microsoft.com/v1.0';
@@ -48,19 +48,30 @@ function decrypt(b64) {
   d.setAuthTag(buf.subarray(12, 28));
   return Buffer.concat([d.update(buf.subarray(28)), d.final()]).toString('utf8');
 }
-export function readConnection() {
+// Where the connection is kept: a file on the disk (PGlite hosts with a volume), or the
+// database's reset-proof `infra` store when running on a Postgres server without a disk.
+let connCache;
+export async function loadConnection() {
   try {
-    const raw = JSON.parse(fs.readFileSync(tokenFile(), 'utf8'));
-    return { ...raw, refreshToken: decrypt(raw.refreshToken) };
-  } catch { return null; }
+    const raw = usingPostgresServer() ? await kvGet('onedrive') : fs.readFileSync(tokenFile(), 'utf8');
+    if (!raw) { connCache = null; return; }
+    const c = JSON.parse(raw);
+    connCache = { ...c, refreshToken: decrypt(c.refreshToken) };
+  } catch { connCache = null; }
 }
-function writeConnection(c) {
+export function readConnection() { return connCache ?? null; }
+async function writeConnection(c) {
+  connCache = c;
+  const raw = JSON.stringify({ ...c, refreshToken: encrypt(c.refreshToken) });
+  if (usingPostgresServer()) return kvSet('onedrive', raw);
   fs.mkdirSync(path.dirname(tokenFile()), { recursive: true });
-  fs.writeFileSync(tokenFile(), JSON.stringify({ ...c, refreshToken: encrypt(c.refreshToken) }), { mode: 0o600 });
+  fs.writeFileSync(tokenFile(), raw, { mode: 0o600 });
 }
-export function disconnect() {
-  try { fs.unlinkSync(tokenFile()); } catch { /* already gone */ }
+export async function disconnect() {
+  connCache = null;
   cached = null;
+  if (usingPostgresServer()) return kvSet('onedrive', null);
+  try { fs.unlinkSync(tokenFile()); } catch { /* already gone */ }
 }
 
 // ---------------------------------------------------------------- sign-in (authorisation code flow)
@@ -88,7 +99,7 @@ export async function completeSignIn(code) {
   cached = { token: t.access_token, expires: Date.now() + (t.expires_in - 60) * 1000 };
   const me = await graph('GET', '/me?$select=displayName,userPrincipalName');
   const conn = { refreshToken: t.refresh_token, account: me.userPrincipalName, name: me.displayName, access: ACCESS(), connectedAt: new Date().toISOString() };
-  writeConnection(conn);
+  await writeConnection(conn);
   await rootFolder(); // creates the app folder / root folder and proves write access
   return conn;
 }
@@ -99,7 +110,7 @@ async function accessToken() {
   if (!conn) throw new Error('OneDrive is not connected. An admin must connect it on the Storage page.');
   const t = await tokenRequest({ grant_type: 'refresh_token', refresh_token: conn.refreshToken });
   cached = { token: t.access_token, expires: Date.now() + (t.expires_in - 60) * 1000 };
-  if (t.refresh_token && t.refresh_token !== conn.refreshToken) writeConnection({ ...conn, refreshToken: t.refresh_token });
+  if (t.refresh_token && t.refresh_token !== conn.refreshToken) await writeConnection({ ...conn, refreshToken: t.refresh_token });
   return cached.token;
 }
 

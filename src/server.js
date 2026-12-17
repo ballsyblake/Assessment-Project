@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { openDb, sys, asUser, resetDb, schemaVersion } from './db.js';
 import { seed, autoComplete } from './seed.js';
-import { readFile } from './storage.js';
+import { readFile, loadConnection } from './storage.js';
 import { startMirrorWorker } from './mirror.js';
 import { layout, html, NAV, fmtDate } from './html.js';
 import { linkValid, requestCode, verifyCode, userForSession, endSession, issueLink, secureCookies } from './auth.js';
@@ -20,6 +20,7 @@ const COOKIE = 'cap_session';
 
 export async function createApp(opts = {}) {
   const { fresh } = await openDb(opts);
+  await loadConnection().catch(() => {});
   if (fresh) await seed();
   else if (DEMO) {
     // Demo deployments: if the schema or framework changed since the data was created,

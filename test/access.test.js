@@ -1,8 +1,8 @@
 // Database-level tests: queries run directly as each DB role, with no web UI involved,
 // to prove the access and workflow rules hold even if the interface had a bug.
-import { test, before } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { openDb, asUser, sys } from '../src/db.js';
+import { openDb, asUser, sys, resetDb, db } from '../src/db.js';
 import { seed } from '../src/seed.js';
 
 let ids;
@@ -27,11 +27,15 @@ async function scoreAll(u, club, phase, tick = 'y') {
 }
 
 before(async () => {
-  await openDb({ memory: true });
+  // In-memory by default; set DATABASE_URL to run against a Postgres server (wiped first).
+  await openDb({ memory: !process.env.DATABASE_URL });
+  if (process.env.DATABASE_URL) await resetDb();
   ids = await seed({ issueLinks: false });
   // Open Delivery for scoring.
   await sys().query(`update phases set deadline = current_date - 1 where id = 'delivery'`);
 });
+
+after(() => db?.close?.());
 
 test('club sees only its own club, items and files', async () => {
   const c = await user('td@riverside-rovers.example');

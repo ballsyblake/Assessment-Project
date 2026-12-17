@@ -19,6 +19,7 @@ export function baseUrl() {
   if (process.env.BASE_URL) return process.env.BASE_URL.replace(/\/$/, '');
   // Railway sets this automatically once the service has a public domain.
   if (process.env.RAILWAY_PUBLIC_DOMAIN) return `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`;
+  if (process.env.RENDER_EXTERNAL_URL) return process.env.RENDER_EXTERNAL_URL.replace(/\/$/, ''); // set by Render
   return `http://localhost:${process.env.PORT ?? 3000}`;
 }
 

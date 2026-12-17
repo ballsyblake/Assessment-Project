@@ -52,6 +52,7 @@ after(() => server.close());
 
 test('connect, upload small and large files into club folders, read back, delete', async () => {
   const st = await import('../src/storage.js');
+  await st.loadConnection();
   assert.equal(st.isConnected(), false);
   const conn = await st.completeSignIn('code123');
   assert.equal(conn.account, 'test@example.org');
@@ -71,6 +72,6 @@ test('connect, upload small and large files into club folders, read back, delete
 
   await st.removeFiles([{ storage: 'onedrive', storage_key: small.key }]);
   assert.equal(items.has(small.key), false);
-  st.disconnect();
+  await st.disconnect();
   assert.equal(st.isConnected(), false);
 });

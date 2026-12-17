@@ -8,9 +8,23 @@
 -- A club lead (CDA) is an assessor account linked to a club in club_leads.
 -- Auth tables have no grants to app roles; only the trusted auth layer uses them.
 
-create role app_club nologin;
-create role app_assessor nologin;
-create role app_admin nologin;
+-- Roles are server-wide, so create them only if missing (a Postgres server keeps them across
+-- demo resets). The connecting account must be a member to `set role` to them.
+do $$
+declare r text;
+begin
+  foreach r in array array['app_club', 'app_assessor', 'app_admin'] loop
+    if not exists (select 1 from pg_roles where rolname = r) then
+      execute format('create role %I nologin', r);
+    end if;
+    begin
+      execute format('grant %I to %I with set true, inherit false', r, current_user);   -- Postgres 16+
+    exception when syntax_error or feature_not_supported then
+      execute format('grant %I to %I', r, current_user);                                   -- older servers
+    end;
+  end loop;
+end $$;
+grant usage on schema public to app_club, app_assessor, app_admin;
 
 -- ================================================================ core tables
 create table clubs (

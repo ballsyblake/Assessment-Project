@@ -4,7 +4,7 @@ A working prototype that replaces the Excel and SharePoint club development asse
 
 ## Run it
 
-Requires Node 20 or later. There is no database server to install: it uses PGlite, a full Postgres engine running inside Node, so row level security works exactly as on hosted Postgres.
+Requires Node 22. Locally there is no database server to install: it uses PGlite, a full Postgres engine running inside Node. Set `DATABASE_URL` to use a Postgres server instead (as on Render plus Neon); the schema, row level security and triggers are identical.
 
 ```bash
 npm install
@@ -47,31 +47,28 @@ Suggested walkthrough:
 
 To show the release without scoring everything by hand, use **Fast-forward to release** on `/dev`. It completes the open phases with dummy data. Then release as the admin and view the club's results.
 
-## Put it online (Railway)
+## Put it online for free (Render plus Neon)
 
-The repo is ready for Railway (`railway.json`). Railway builds from GitHub and redeploys on every push.
+The free setup is a Render web service for the app and a Neon Postgres database for the data. `render.yaml` describes the Render side.
 
-1. Sign up at railway.app with your GitHub account. Choose the Hobby plan, about US$5 a month.
-2. **New Project > Deploy from GitHub repo**. Pick `Assessment-Project`. If asked, allow Railway access to the repo.
-3. Open the new service, then **Settings > Source**. Set the branch to `claude/compassionate-wright-4yxte6`.
-4. **Add a volume** to the service: right-click the service on the canvas, or use the command palette (Ctrl/Cmd+K) and search "volume". Set the mount path to `/data`.
-5. **Variables** tab, add:
-   - `DATA_DIR` = `/data/pgdata`. The database lives on the volume, so data survives restarts and redeploys.
-   - `SITE_PASSWORD` = a password you choose. Required: it guards the whole site, including the demo mailbox.
-6. **Settings > Networking > Generate Domain**. Railway gives an `https://...up.railway.app` address, and sign-in links use it automatically. With your own domain, also set `BASE_URL` = `https://your.domain`.
-7. Wait for the deploy to show as active, then open the address. Enter the site password, then go to `/dev`.
+1. **Neon (database)**
+   - Sign up at neon.tech and create a project. Region: **AWS Asia Pacific (Singapore)**.
+   - On the project dashboard, open **Connect** and turn **Connection pooling off**, so you get the *direct* string.
+   - Copy the connection string. It looks like `postgresql://neondb_owner:...@ep-...ap-southeast-1.aws.neon.tech/neondb?sslmode=require`.
+2. **Render (app)**
+   - Sign up at render.com with GitHub.
+   - Choose **New**, then **Blueprint**, then the `Assessment-Project` repository. Render reads `render.yaml`: free plan, Singapore, branch `claude/compassionate-wright-4yxte6`.
+   - When asked, paste the Neon string into `DATABASE_URL` and choose a `SITE_PASSWORD`.
+3. Wait for the first deploy, which builds the demo data in Neon. Then open the `https://club-assessment-....onrender.com` address, enter the site password, and go to `/dev`.
 
-On the live site, the `/dev` page has **Reset demo data**, which puts everything back to the starting state, and **Fast-forward to release**.
+Good to know:
+- **First load is slow after a quiet spell.** The free Render service sleeps after about 15 minutes without visitors, so the first visit afterwards takes 30 to 60 seconds. Data is safe in Neon.
+- **No Render disk is needed.** Everything is in Neon, including the OneDrive connection, if used.
+- **Keep both services in Singapore.** A database in another region makes every page slow, because each page runs many queries.
+- **Optional variables** carry over unchanged: `RESEND_API_KEY` and `MIRROR_TO` for the Power Automate copy, and the `MS_*` variables for a direct OneDrive connection. Set `BASE_URL` only if you use your own domain; Render's address is picked up automatically.
+- **Copies wait while the service sleeps.** The OneDrive copy queue runs only while the service is awake, so copies queued during sleep are sent when it wakes.
 
-Only share the address and password with people you are demonstrating to. This deployment is for fictional data only: see "Moving to hosted Postgres" before any real FQ data is used.
-
-| Variable | Purpose |
-|---|---|
-| `SITE_PASSWORD` | Site-wide password gate (strongly recommended on any public address) |
-| `DATA_DIR` | Where the database files live (point at the volume) |
-| `BASE_URL` | Public address for sign-in links (defaults to Railway's domain, then localhost) |
-| `DEMO_MODE` | `0` removes the demo mailbox (`/dev`); only once real email is connected |
-| `FRAMEWORK_FILE` | Use a framework file kept outside the repo |
+Locally, the app still uses the built-in database (no setup). To run it against any Postgres, set `DATABASE_URL`.
 
 ## OneDrive copy through Power Automate (no Azure needed)
 
@@ -210,14 +207,16 @@ BASE=http://localhost:3000 npm run e2e
 
 Browser walkthrough of the whole cycle through to release, using Playwright.
 
-## Moving to hosted Postgres
+## Production notes
 
-- Replace PGlite in `src/db.js` with a `pg` connection pool, about 40 lines.
-- `asUser()` already wraps each request in a transaction with `set local role` and `set_config`.
-- The schema, policies and triggers run unchanged.
-- The app must connect as a login role that is a member of `app_club`, `app_assessor` and `app_admin` but does not own the tables, because the owner bypasses row level security. Seeding and migrations use a separate owner connection.
-- Evidence files are stored in the database today. For production, keep the `files` row (name, size, storage key) and put the bytes in S3 or Azure Blob. Downloads would check the row under RLS, then hand out a short-lived signed URL. This changes the upload routes in `src/routes/club.js` and the download route in `src/server.js`.
-- Email: plug a provider into `src/mail.js` and set `DEMO_MODE=0` to remove `/dev`.
+- **Postgres is supported.** Set `DATABASE_URL` and the app runs on any Postgres 15+ server: Neon, Supabase, Azure Database for PostgreSQL or RDS. It's tested on Postgres 16 with a non-superuser owner account.
+- **How access control works on a server.** The owner connection creates the `app_club`, `app_assessor` and `app_admin` roles and joins them. Each request runs `set local role`, so row level security applies even though the app connects as the owner.
+- **Use a direct connection string,** not a transaction-pooled one.
+- **Evidence storage:** documents live in the database by default. They can go to OneDrive or SharePoint (direct connection), and can also be copied to OneDrive through Power Automate.
+- **Before real data:**
+  - turn off the demo auto-rebuild and `/dev` (`DEMO_MODE=0`)
+  - add proper migrations instead
+  - connect a real email provider for sign-in links
 
 ## Open items
 

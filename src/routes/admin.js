@@ -796,7 +796,7 @@ export default function adminRoutes() {
   r.post('/storage/disconnect', async (req, res) => {
     const n = await req.db(async (tx) => (await tx.query(`select count(*)::int n from files where storage = 'onedrive'`)).rows[0].n);
     if (n) throw new Error('Files are stored in OneDrive, so it cannot be disconnected.');
-    disconnect();
+    await disconnect();
     back(res, '/admin/storage', 'OneDrive disconnected. New uploads go to the database.');
   });
 
