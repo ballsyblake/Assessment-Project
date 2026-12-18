@@ -7,7 +7,7 @@
 //   MIRROR_TO       mailbox the flow watches (required to switch this on)
 //   MIRROR_MAX_MB   larger files are skipped and listed for manual copying (default 20)
 import { sys } from './db.js';
-import { framework, sectionLabel } from './catalog.js';
+import { framework, sectionLabel, codeOf } from './catalog.js';
 import { deliver, mailerConfigured } from './mailer.js';
 import { readFile, safeName } from './storage.js';
 import { sendMail } from './mail.js';
@@ -33,7 +33,7 @@ export async function backfill() {
 export function folderFor(f) {
   return [`Club Assessment ${cycle()}`, f.club,
     f.req_id ? sectionLabel(f.section) : 'Staff Qualifications',
-    f.req_id ? `${f.req_id} ${f.req_name}` : `Certificates - ${f.person}`].map(safeName).join('/');
+    f.req_id ? `${codeOf(f.req_id)} ${f.req_name}` : `Certificates - ${f.person}`].map(safeName).join('/');
 }
 // Keep the original name, made unique so the flow never collides with an earlier upload.
 export function fileNameFor(f) {
@@ -66,7 +66,7 @@ export async function processQueue() {
         await deliver({
           to: process.env.MIRROR_TO,
           subject: `${MARKER} ${folder}`,
-          text: `Club: ${f.club}\nItem: ${f.req_id ? `${f.req_id} ${f.req_name}` : `Staff certificate: ${f.person}`}\nUploaded by: ${f.uploader}\nFolder: ${folder}\n\nSent automatically by the Club Assessment platform for the OneDrive copy.`,
+          text: `Club: ${f.club}\nItem: ${f.req_id ? `${codeOf(f.req_id)} ${f.req_name}` : `Staff certificate: ${f.person}`}\nUploaded by: ${f.uploader}\nFolder: ${folder}\n\nSent automatically by the Club Assessment platform for the OneDrive copy.`,
           attachments: [{ filename: fileNameFor(f), content: await readFile(f), contentType: f.mime }],
         });
         await sys().query(`update mirror_queue set status = 'sent', sent_at = now(), attempts = attempts + 1, last_error = null where id = $1`, [f.qid]);

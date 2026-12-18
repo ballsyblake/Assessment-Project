@@ -1,21 +1,24 @@
 // Queries shared by the route modules. Every function takes a transaction that is
 // already running as the signed-in user's DB role, so RLS decides what comes back.
-import { applicable } from './catalog.js';
+import { applicable, frameworkFor } from './catalog.js';
 import { computeResult } from './scoring.js';
 import { num } from './db.js';
 
-const CLUB_ITEM_COLS = 'id, club_id, req_id, status, return_comment, selected, flagged_at, upload_until, updated_at';
+const CLUB_ITEM_COLS = 'id, club_id, req_id, status, return_comment, selected, flagged_at, upload_until, exempt, exempt_reason, club_note, updated_at';
 const CLUB_STAFF_COLS = `id, club_id, position, person, gender, team, qualification, qual_expiry, fa_number, blue_card,
   blue_card_expiry, years_at_club, qual_years, employment_type, status, return_comment, updated_at`;
 const isClubRole = async (tx) => (await tx.query('select current_user as u')).rows[0].u === 'app_club';
 
-export async function getReqs(tx) {
-  return (await tx.query('select * from requirements order by sort')).rows
+// With a club: only that club's tier (Tier 1 and Tier 2 have different line items).
+export async function getReqs(tx, club = null) {
+  return (await tx.query('select * from requirements where $1::int is null or tier = $1 order by sort', [club ? club.tier ?? 1 : null])).rows
     .map((r) => ({ ...r, max_score: num(r.max_score), weight: num(r.weight) }));
 }
-export async function getPhases(tx) {
+// With a club: each phase carries that club's deadline (its tier and region may have their own).
+export async function getPhases(tx, clubId = null) {
   const today = new Date().toISOString().slice(0, 10);
-  return (await tx.query('select * from phases order by sort')).rows.map((p) => {
+  const sql = clubId ? 'select p.id, p.label, p.sort, p.closed_at, phase_deadline($1, p.id) deadline from phases p order by p.sort' : 'select * from phases order by sort';
+  return (await tx.query(sql, clubId ? [clubId] : [])).rows.map((p) => {
     const d = p.deadline ? new Date(p.deadline).toISOString().slice(0, 10) : null;
     return { ...p, deadlineDay: d, submissionOpen: !p.closed_at && (!d || today <= d), closed: Boolean(p.closed_at) };
   });
@@ -51,7 +54,8 @@ export function submissionProgress(reqs, club, items, staff) {
     out[sec] = { total: st.length, approved: st.filter(DONE).length, submitted: st.filter((s) => s === 'submitted').length,
       returned: st.filter((s) => s === 'returned').length };
   }
-  out.staff = { total: Math.max(staff.length, 7), approved: staff.filter((s) => DONE(s.status)).length,
+  const roles = frameworkFor(club.tier).staffScoring?.roles?.length ?? 7;
+  out.staff = { total: Math.max(staff.length, roles), approved: staff.filter((s) => DONE(s.status)).length,
     submitted: staff.filter((s) => s.status === 'submitted').length, returned: staff.filter((s) => s.status === 'returned').length };
   return out;
 }
@@ -153,8 +157,12 @@ export async function leaderboard(tx, phaseIds) {
     const r = await clubResult(tx, club, reqs, items, phaseIds);
     rows.push({ club, total: r.total, max: r.max, pct: r.pct, bySection: r.bySection });
   }
-  rows.sort((a, b) => b.pct - a.pct);
-  rows.forEach((r, i) => { r.rank = i > 0 && rows[i - 1].pct === r.pct ? rows[i - 1].rank : i + 1; });
+  // Like v like: clubs are ranked within their own tier.
+  rows.sort((a, b) => a.club.tier - b.club.tier || b.pct - a.pct);
+  rows.forEach((r, i) => {
+    const prev = rows[i - 1];
+    r.rank = !prev || prev.club.tier !== r.club.tier ? 1 : prev.pct === r.pct ? prev.rank : rows.slice(0, i).filter((x) => x.club.tier === r.club.tier).length + 1;
+  });
   return rows;
 }
 

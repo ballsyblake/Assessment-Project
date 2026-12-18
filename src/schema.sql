@@ -30,9 +30,11 @@ grant usage on schema public to app_club, app_assessor, app_admin;
 create table clubs (
   id serial primary key,
   name text not null unique,
-  tier int not null default 1,
+  tier int not null default 1 check (tier in (1,2)),
+  region text not null default 'SEQ' check (region in ('SEQ','Regional')),
   pool char(1) not null check (pool in ('A','B','C')),
-  current_shield text not null default 'None'
+  current_shield text not null default 'None',
+  registration_fee numeric(8,2)        -- for the Club Program Value Index (fee / assessment score)
 );
 
 create table users (
@@ -56,9 +58,21 @@ create table phases (
   closed_at timestamptz
 );
 
+-- Tier 2 (and Tier 2 regional) clubs follow their own timeline. A row here overrides the phase
+-- deadline for clubs of that tier; region '*' means every region of the tier.
+create table phase_deadlines (
+  phase text not null references phases(id),
+  tier int not null check (tier in (1,2)),
+  region text not null default '*' check (region in ('*','SEQ','Regional')),
+  deadline date,
+  primary key (phase, tier, region)
+);
+
 -- Club-facing requirement catalogue (loaded from the framework file).
 create table requirements (
-  id text primary key,
+  id text primary key,               -- Tier 1: the item code; other tiers: 'T<tier>.<code>'
+  code text not null,                -- the item code people see (P1, D8...)
+  tier int not null default 1,
   section text not null references phases(id),
   grp text not null,
   name text not null,
@@ -99,6 +113,9 @@ create table club_items (
   selected boolean not null default true,      -- planning opt-in for partial pools
   flagged_at timestamptz,
   upload_until date,                            -- admin reopened after the deadline
+  exempt boolean not null default false,        -- FQ granted an exemption: item left out of score and maximum
+  exempt_reason text,
+  club_note text,                               -- club's directions for assessors (links, platform access)
   updated_at timestamptz not null default now(),
   unique (club_id, req_id)
 );
@@ -366,6 +383,8 @@ create function released_for(c int) returns boolean language sql stable security
 -- Does this item count for this club this cycle? Single source of truth for applicability.
 create function item_applies(c int, r text) returns boolean language sql stable security definer as $$
   select case
+    when q.tier <> cl.tier then false
+    when coalesce(ci.exempt, false) then false
     when q.only_shields is not null and not (cl.current_shield = any(q.only_shields)) then false
     when q.except_shields is not null and cl.current_shield = any(q.except_shields) then false
     when q.optional and cl.pool = any(string_to_array(coalesce(setting('partial_pools'), ''), ','))
@@ -387,15 +406,24 @@ create function item_locked(c int, r text) returns boolean language sql stable s
     group by q.id), false) $$;
 
 -- Can the club still upload or change evidence for this item?
+-- The submission deadline that applies to a club: its tier and region, else the phase default.
+create function phase_deadline(c int, ph text) returns date language sql stable security definer as $$
+  select case
+    when exists (select 1 from phase_deadlines d join clubs cl on cl.id = c where d.phase = ph and d.tier = cl.tier and d.region = cl.region)
+      then (select d.deadline from phase_deadlines d join clubs cl on cl.id = c where d.phase = ph and d.tier = cl.tier and d.region = cl.region)
+    when exists (select 1 from phase_deadlines d join clubs cl on cl.id = c where d.phase = ph and d.tier = cl.tier and d.region = '*')
+      then (select d.deadline from phase_deadlines d join clubs cl on cl.id = c where d.phase = ph and d.tier = cl.tier and d.region = '*')
+    else (select deadline from phases where id = ph) end $$;
+
 create function upload_open(c int, r text) returns boolean language sql stable security definer as $$
   select p.closed_at is null and (
-      p.deadline is null or current_date <= p.deadline
+      phase_deadline(c, p.id) is null or current_date <= phase_deadline(c, p.id)
       or exists (select 1 from extensions e where e.club_id = c and e.phase = p.id and current_date <= e.until)
       or exists (select 1 from club_items i where i.club_id = c and i.req_id = r and current_date <= i.upload_until))
   from requirements q join phases p on p.id = q.section where q.id = r $$;
 
 create function staff_upload_open(c int) returns boolean language sql stable security definer as $$
-  select p.closed_at is null and (p.deadline is null or current_date <= p.deadline
+  select p.closed_at is null and (phase_deadline(c, 'staff') is null or current_date <= phase_deadline(c, 'staff')
       or exists (select 1 from extensions e where e.club_id = c and e.phase = 'staff' and current_date <= e.until))
   from phases p where p.id = 'staff' $$;
 
@@ -622,6 +650,9 @@ begin
       if q.kind <> 'document' then raise exception 'This item is assessed by FQ'; end if;
       if not upload_open(new.club_id, new.req_id) then raise exception 'The submission deadline for this section has passed'; end if;
     end if;
+    if new.club_note is distinct from old.club_note and not upload_open(new.club_id, new.req_id) then
+      raise exception 'The submission deadline for this section has passed';
+    end if;
     if new.selected is distinct from old.selected then
       if not q.optional or not (select pool from clubs where id = new.club_id) = any(string_to_array(setting('partial_pools'), ',')) then
         raise exception 'This item cannot be chosen or removed';
@@ -745,14 +776,15 @@ create trigger audit_highlights after insert or update or delete on lead_highlig
 -- ================================================================ grants
 grant usage on all sequences in schema public to app_club, app_assessor, app_admin;
 revoke all on magic_links, login_codes, sessions, emails, mirror_queue from public;
-grant select on requirements, phases to app_club, app_assessor, app_admin;
+grant select on requirements, phases, phase_deadlines to app_club, app_assessor, app_admin;
+grant insert, update, delete on phase_deadlines to app_admin;
 
 -- Club: own data only, limited columns.
 grant select on clubs to app_club;
 grant select (id, email, name, role, club_id, is_primary, active) on users to app_club;
 grant insert (email, name, role, club_id) on users to app_club;
-grant select (id, club_id, req_id, status, return_comment, selected, flagged_at, upload_until, updated_at) on club_items to app_club;
-grant update (status, selected) on club_items to app_club;
+grant select (id, club_id, req_id, status, return_comment, selected, flagged_at, upload_until, exempt, exempt_reason, club_note, updated_at) on club_items to app_club;
+grant update (status, selected, club_note) on club_items to app_club;
 grant select (id, club_id, position, person, gender, team, qualification, qual_expiry, fa_number, blue_card,
               blue_card_expiry, years_at_club, qual_years, employment_type, status, return_comment, updated_at) on staff_rows to app_club;
 grant insert (club_id, position, person, gender, team, qualification, qual_expiry, fa_number, blue_card,
@@ -782,7 +814,7 @@ grant insert (email, name, role, club_id, is_primary) on users to app_admin;
 grant update (name, active) on users to app_admin;
 grant insert, update on clubs to app_admin;
 grant insert on club_items to app_admin;
-grant update (status, return_comment, verification, verified_by, verified_at, flagged_at, upload_until) on club_items to app_admin;
+grant update (status, return_comment, verification, verified_by, verified_at, flagged_at, upload_until, exempt, exempt_reason) on club_items to app_admin;
 grant update (status, return_comment, verification, verified_by) on staff_rows to app_admin;
 grant update (storage, storage_key, storage_url, data) on files to app_admin;
 grant select, insert, update, delete on slots, third_assignments, club_leads, extensions to app_admin;
@@ -800,6 +832,7 @@ alter table users enable row level security;
 alter table requirements enable row level security;
 alter table requirement_criteria enable row level security;
 alter table phases enable row level security;
+alter table phase_deadlines enable row level security;
 alter table club_items enable row level security;
 alter table extensions enable row level security;
 alter table staff_rows enable row level security;
@@ -823,6 +856,8 @@ create policy highlights_admin on lead_highlights for all to app_admin using (tr
 
 create policy req_all on requirements for select using (true);
 create policy phases_all on phases for select using (true);
+create policy phase_deadlines_all on phase_deadlines for select using (true);
+create policy phase_deadlines_admin on phase_deadlines for all to app_admin using (true) with check (true);
 create policy phases_admin on phases for update to app_admin using (true) with check (true);
 create policy crit_staff on requirement_criteria for select to app_assessor, app_admin using (true);
 create policy settings_read on settings for select to app_assessor, app_admin using (true);

@@ -2179,6 +2179,46 @@
    "Academy coach coaching two teams - both scores remain; maximum 2 coaching roles, the 3rd (lowest) is removed (applied automatically)",
    "If the confirmed qualification score is 0, the experience score is 0 (applied automatically)"
   ],
-  "ssItem": "T07"
- }
+  "ssItem": "T07",
+  "roles": [
+   {
+    "item": "T01",
+    "position": "Technical Director",
+    "kind": "td"
+   },
+   {
+    "item": "T02",
+    "position": "Head of Youth Academy",
+    "kind": "lead",
+    "phase": "youth"
+   },
+   {
+    "item": "T03",
+    "position": "Head of Junior Academy",
+    "kind": "lead",
+    "phase": "junior"
+   },
+   {
+    "item": "T04",
+    "position": "Head of Girls Academy",
+    "kind": "lead"
+   },
+   {
+    "item": "T05",
+    "position": "Head of Goalkeeping",
+    "kind": "gk"
+   },
+   {
+    "item": "T06",
+    "position": "Female Technical Lead",
+    "kind": "ftl"
+   },
+   {
+    "item": "T07",
+    "position": "Head of Sports Science and Medicine",
+    "kind": "ss"
+   }
+  ]
+ },
+ "tier": 1
 }

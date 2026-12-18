@@ -2,9 +2,9 @@
 // using the lookup tables and rules in the framework file (framework.staffScoring).
 // These are suggestions: assessors confirm each item, and apply the judgement rules
 // (for example "Other" qualifications) themselves.
-import { framework } from './catalog.js';
+import { frameworkFor, reqId } from './catalog.js';
 
-const cfg = () => framework.staffScoring;
+const cfg = (tier) => frameworkFor(tier).staffScoring;
 const norm = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
 const r1 = (x) => Math.round(x * 10) / 10;
 const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
@@ -27,40 +27,44 @@ function experience(row) {
   return t ? t.score : 0;
 }
 
-export function suggestStaffScores(staff) {
-  const c = cfg();
+export function suggestStaffScores(staff, tier = 1) {
+  const c = cfg(tier);
   if (!c) return {};
-  const out = {};
+  const raw = {};
   const rowsFor = (pos) => staff.filter((s) => norm(s.position) === norm(pos));
   const person = (pos) => rowsFor(pos)[0];
-  const set = (id, score, notes, check = false) => { out[id] = { score: score === null ? null : r1(score), notes, check }; };
+  const set = (id, score, notes, check = false) => { raw[id] = { score: score === null ? null : r1(score), notes, check }; };
 
-  // Leadership and specialist positions
-  const td = person(c.positions.T01);
-  if (td) {
-    const t = find(c.tdTable, 'qualification', td.qualification);
-    set('T01', t?.score ?? null, [t ? `${td.person}: ${td.qualification} = ${t.score}` : `${td.person}: "${td.qualification}" needs checking`], !t || t.score === null);
-  } else set('T01', 0, ['No Technical Director listed']);
-  for (const id of ['T02', 'T03', 'T04', 'T05']) {
-    const p = person(c.positions[id]);
-    if (!p) { set(id, 0, [`No ${c.positions[id]} listed`]); continue; }
-    const b = coachBase({ ...p, gender: 'M' }, 99); // leadership roles use the U15+ column
-    set(id, b.score, [b.note], b.score === null);
-  }
-  const ftl = person(c.positions.T06);
-  if (!ftl) set('T06', 0, ['No Female Technical Lead listed']);
-  else if (!isFemale(ftl.gender)) set('T06', 0, [`${ftl.person}: Female Technical Lead is not female, qualification score 0`]);
-  else { const b = coachBase(ftl, 0); set('T06', b.score, [b.note], b.score === null); }
-  const ss = person(c.positions.T07);
-  if (!ss) set('T07', 0, ['No Head of Sports Science and Medicine listed']);
-  else {
-    // The assessor chooses the category from the certificate (not the club).
-    set('T07', null, [`${ss.person}: "${ss.qualification}". Assessor to choose the category from the certificate:
-      ${c.sportsScienceTable.map((t) => `${t.qualification} = ${t.score}`).join(', ')}`.replace(/\s+/g, ' ')], true);
+  // Leadership and specialist positions, from the tier's role list.
+  const roles = c.roles ?? [];
+  const role = (kind, phase) => roles.find((r) => r.kind === kind && (phase === undefined || r.phase === phase));
+  const tdRole = role('td');
+  const td = tdRole ? person(tdRole.position) : null;
+  for (const r of roles) {
+    const p = person(r.position);
+    if (r.kind === 'td') {
+      if (!p) { set(r.item, 0, [`No ${r.position} listed`]); continue; }
+      const t = find(c.tdTable, 'qualification', p.qualification);
+      set(r.item, t?.score ?? null, [t ? `${p.person}: ${p.qualification} = ${t.score}` : `${p.person}: "${p.qualification}" needs checking`], !t || t.score === null);
+    } else if (r.kind === 'lead' || r.kind === 'gk') {
+      if (!p) { set(r.item, 0, [`No ${r.position} listed`]); continue; }
+      const b = coachBase({ ...p, gender: 'M' }, 99); // leadership roles use the U15+ column
+      set(r.item, b.score, [b.note], b.score === null);
+    } else if (r.kind === 'ftl') {
+      if (!p) set(r.item, 0, [`No ${r.position} listed`]);
+      else if (!isFemale(p.gender)) set(r.item, 0, [`${p.person}: Female Technical Lead is not female, qualification score 0`]);
+      else { const b = coachBase(p, 0); set(r.item, b.score, [b.note], b.score === null); }
+    } else if (r.kind === 'ss') {
+      if (!p) { set(r.item, 0, [`No ${r.position} listed`]); continue; }
+      // The assessor chooses the category from the certificate (not the club).
+      set(r.item, null, [`${p.person}: "${p.qualification}". Assessor to choose the category from the certificate:
+        ${c.sportsScienceTable.map((t) => `${t.qualification} = ${t.score}`).join(', ')}`.replace(/\s+/g, ' ')], true);
+    }
   }
 
   // Coaching rows with automatic adjustments
-  const heads = { youth: person(c.positions.T02), junior: person(c.positions.T03) };
+  const headOf = (phase) => { const r = role('lead', phase); return r ? person(r.position) : null; };
+  const heads = { youth: headOf('youth'), junior: headOf('junior') };
   const isYouth = (age) => c.youthAges.includes(age);
   const coaching = staff.filter((s) => s.team && c.teams.some((t) => norm(t) === norm(s.team)))
     .map((s, i) => ({ ...s, i, age: ageOf(s.team) }));
@@ -100,8 +104,9 @@ export function suggestStaffScores(staff) {
     expTotal += avg(exps);
     expNotes.push(`${teams.join(' / ')}: ${r1(avg(exps))}`);
   }
-  const gk = person(c.positions.T05);
-  if (gk && out.T05?.score) { expTotal += experience(gk); expNotes.push(`Head of Goalkeeping: ${experience(gk)}`); }
+  const gkRole = role('gk');
+  const gk = gkRole ? person(gkRole.position) : null;
+  if (gk && raw[gkRole.item]?.score) { expTotal += experience(gk); expNotes.push(`${gkRole.position}: ${experience(gk)}`); }
   set(c.experienceItem, expTotal, expNotes);
 
   // Full time / part time for leadership roles, each person counted once.
@@ -117,7 +122,8 @@ export function suggestStaffScores(staff) {
     empNotes.push(`${role}: ${p.employment_type || 'not stated'} = ${pts}`);
   }
   set(c.employmentItem, emp, empNotes);
-  return out;
+  // Keys are requirement ids (Tier 2 items are stored as T2.<code>).
+  return Object.fromEntries(Object.entries(raw).map(([code, v]) => [reqId(tier, code), v]));
 }
 
 export function staffTotal(suggestions, reqs) {

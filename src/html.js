@@ -40,13 +40,13 @@ export function progressBar(approved, submitted, total, label = '') {
   </div>`;
 }
 
-const SHIELD_COLOR = { Gold: '#C9A227', Silver: '#9AA3AD', Bronze: '#B0713A', 'Development Committed': '#2F6B8F', 'Not rated': '#8A8F98' };
+const SHIELD_COLOR = { Gold: '#C9A227', Silver: '#9AA3AD', Bronze: '#B0713A', 'Development Committed': '#2F6B8F', 'Below Development Committed': '#8A8F98', 'Not rated': '#8A8F98' };
 export function shield(rating, size = 96) {
   const c = SHIELD_COLOR[rating] ?? '#8A8F98';
   return html`<svg class="shield" width="${size}" height="${size * 1.15}" viewBox="0 0 100 115" aria-label="${rating} rating">
     <path d="M50 4 L92 18 V55 C92 82 72 101 50 111 C28 101 8 82 8 55 V18 Z" fill="${c}" stroke="#1b2a41" stroke-width="3"/>
     <path d="M50 14 L82 25 V55 C82 76 67 91 50 99 C33 91 18 76 18 55 V25 Z" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
-    <text x="50" y="62" text-anchor="middle" font-family="Barlow Semi Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="${rating.length > 8 ? 10 : 15}" fill="#fff">${rating.toUpperCase()}</text>
+    <text x="50" y="62" text-anchor="middle" font-family="Barlow Semi Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="${rating.length > 22 ? 7 : rating.length > 8 ? 10 : 15}" fill="#fff">${rating.toUpperCase()}</text>
   </svg>`;
 }
 

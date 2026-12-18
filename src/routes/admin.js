@@ -1,7 +1,7 @@
 import express from 'express';
 import { sys } from '../db.js';
 import { html, progressBar, fmtDate, fmtNum, fmtDay, TICK_LABEL } from '../html.js';
-import { sectionLabel, framework } from '../catalog.js';
+import { sectionLabel, framework, frameworkFor, codeOf, TIERS, REGIONS } from '../catalog.js';
 import {
   getReqs, getClub, getItems, getFiles, getStaff, getPhases, getSettings, submissionProgress, sumProgress,
   scoringStatus, reconciliation, clubResult, leaderboard, assessorStats, republish,
@@ -15,7 +15,7 @@ import { onedriveConfigured, readConnection, isConnected, authorizeUrl, complete
 import { resultsView } from './club.js';
 import { issueLink } from '../auth.js';
 import { sendMail } from '../mail.js';
-import { THRESHOLDS, scoreText, thresholdLabel } from '../scoring.js';
+import { scoreText, thresholdLabel } from '../scoring.js';
 
 const back = (res, target, msg) => {
   const [p, hash] = target.split('#');
@@ -33,15 +33,15 @@ const scoreField = (x) => (x.type === 'threshold' ? html`<select name="score" re
   : html`<input type="number" name="score" step="0.1" min="0" max="${x.max_score}" required placeholder="Score" style="width:72px">`);
 
 // Calculated staff qualification breakdown from the club's staff table (suggestions, not final scores).
-function staffSummary(staff, reqs) {
-  const sg = suggestStaffScores(staff);
-  const items = reqs.filter((q) => q.section === 'staff');
+function staffSummary(staff, reqs, tier = 1) {
+  const sg = suggestStaffScores(staff, tier);
+  const items = reqs.filter((q) => q.section === 'staff' && (q.tier ?? 1) === Number(tier));
   const total = staffTotal(sg, reqs);
   const max = items.reduce((t, q) => t + q.max_score * q.weight, 0);
   return html`<h3>Calculated from the staff table</h3>
     <p class="small muted">Suggested scores using FQ's lookup tables and the automatic rules. Assessors confirm each item; final scores come from them.</p>
     <div class="tablewrap"><table><tr><th>Item</th><th>Position</th><th class="num">Suggested</th><th class="num">Weighting</th><th class="num">Points</th><th>Working</th></tr>
-      ${items.map((q) => { const x = sg[q.id] ?? { score: null, notes: [] }; return html`<tr><td>${q.id}</td><td>${q.name}</td>
+      ${items.map((q) => { const x = sg[q.id] ?? { score: null, notes: [] }; return html`<tr><td>${codeOf(q.id)}</td><td>${q.name}</td>
         <td class="num">${x.score === null ? html`<span class="badge b-warn">Check</span>` : `${x.score} / ${q.max_score}`}</td><td class="num">${q.weight}</td>
         <td class="num">${x.score === null ? '–' : fmtNum(x.score * q.weight)}</td><td class="small">${x.notes.join('; ')}</td></tr>`; })}
       <tr class="total"><td colspan="4"><strong>Calculated total</strong></td><td class="num" style="white-space:nowrap"><strong>${fmtNum(total)} / ${max}</strong></td><td></td></tr>
@@ -87,7 +87,7 @@ export default function adminRoutes() {
       <div class="tablewrap"><table>
         <tr><th>Club</th><th>Submission</th>${d.phases.map((p) => html`<th>${p.label}</th>`)}<th></th></tr>
         ${d.list.map((s) => html`<tr>
-          <td><strong>${s.club.name}</strong><br><span class="small muted">Pool ${s.club.pool}, ${s.club.current_shield}<br>Lead: ${s.club.lead ?? 'none'}</span></td>
+          <td><strong>${s.club.name}</strong><br><span class="small muted">Tier ${s.club.tier}, ${s.club.region}, Pool ${s.club.pool}, ${s.club.current_shield}<br>Lead: ${s.club.lead ?? 'none'}</span></td>
           <td style="min-width:150px">${progressBar(s.prog.approved, s.prog.submitted, s.prog.total)}
             <span class="small muted">${s.prog.approved} approved, ${s.prog.submitted} submitted / ${s.prog.total}</span></td>
           ${d.phases.map((p) => html`<td style="min-width:120px">${cell(s.status[p.id], p)}</td>`)}
@@ -98,18 +98,24 @@ export default function adminRoutes() {
       <div class="card"><h2 style="margin-top:0">Add a club</h2>
         <form method="post" action="/admin/clubs" class="inline">
           <input name="name" placeholder="Club name" required>
+          <select name="tier">${TIERS.map((t) => html`<option value="${t}">Tier ${t}</option>`)}</select>
+          <select name="region">${REGIONS.map((x) => html`<option>${x}</option>`)}</select>
           <select name="pool"><option>A</option><option selected>B</option><option>C</option></select>
           <select name="shield">${['None', 'Development Committed', 'Bronze', 'Silver', 'Gold'].map((s) => html`<option>${s}</option>`)}</select>
           <input name="contact" placeholder="Primary contact name" required><input type="email" name="email" placeholder="Contact email" required>
+          <input type="number" name="fee" min="0" step="0.01" placeholder="Registration fee ($)" style="width:170px">
           <button>Create club and email link</button></form></div>`);
   });
 
   r.post('/clubs', async (req, res) => {
     const uid = await req.db(async (tx) => {
-      const { rows: [c] } = await tx.query('insert into clubs(name, pool, current_shield) values ($1,$2,$3) returning id',
-        [String(req.body.name).trim(), req.body.pool, req.body.shield]);
-      const partial = framework.partialPlanning?.pools.includes(req.body.pool);
-      for (const q of (await getReqs(tx)).filter((x) => x.section !== 'staff')) {
+      const tier = TIERS.includes(Number(req.body.tier)) ? Number(req.body.tier) : 1;
+      const region = REGIONS.includes(req.body.region) ? req.body.region : 'SEQ';
+      const fee = req.body.fee === undefined || req.body.fee === '' ? null : Number(req.body.fee);
+      const { rows: [c] } = await tx.query('insert into clubs(name, pool, current_shield, tier, region, registration_fee) values ($1,$2,$3,$4,$5,$6) returning id, tier',
+        [String(req.body.name).trim(), req.body.pool, req.body.shield, tier, region, fee]);
+      const partial = frameworkFor(tier).partialPlanning?.pools.includes(req.body.pool);
+      for (const q of (await getReqs(tx, c)).filter((x) => x.section !== 'staff')) {
         await tx.query('insert into club_items(club_id, req_id, selected) values ($1,$2,$3)', [c.id, q.id, !q.optional || !partial]);
       }
       return (await tx.query(`insert into users(email, name, role, club_id, is_primary) values ($1,$2,'club',$3,true) returning id`,
@@ -123,23 +129,34 @@ export default function adminRoutes() {
   r.get('/club/:id', async (req, res) => {
     const clubId = Number(req.params.id);
     const phase = req.query.phase ?? 'planning';
-    const d = await req.db(async (tx) => ({
-      club: await getClub(tx, clubId), reqs: (await getReqs(tx)).filter((q) => q.section === phase), items: await getItems(tx, clubId),
-      files: await getFiles(tx, clubId), staff: phase === 'staff' ? await getStaff(tx, clubId) : [], phases: await getPhases(tx),
+    const d = await req.db(async (tx) => { const club = await getClub(tx, clubId); return club && {
+      club, reqs: (await getReqs(tx, club)).filter((q) => q.section === phase), items: await getItems(tx, clubId),
+      files: await getFiles(tx, clubId), staff: phase === 'staff' ? await getStaff(tx, clubId) : [], phases: await getPhases(tx, clubId),
       names: Object.fromEntries((await tx.query('select id, name from users')).rows.map((u) => [u.id, u.name])),
       slots: (await tx.query('select * from slots where club_id = $1', [clubId])).rows,
       applies: Object.fromEntries((await tx.query('select id, item_applies($1, id) a from requirements', [clubId])).rows.map((x) => [x.id, x.a])),
-    }));
-    if (!d.club) return res.status(404).page('Not found', html`<h1>Not found</h1>`);
+    }; });
+    if (!d) return res.status(404).page('Not found', html`<h1>Not found</h1>`);
     res.page(d.club.name, html`
       <p><a href="/admin">&larr; Overview</a></p>
-      <h1>${d.club.name}</h1><p class="sub">Admin view: evidence and verification. Admins do not score.</p>
+      <h1>${d.club.name}</h1><p class="sub">Tier ${d.club.tier}, ${d.club.region}, Pool ${d.club.pool}. Admin view: evidence and verification. Admins do not score.</p>
+      <form method="post" action="/admin/club/${clubId}/profile" class="card inline small">
+        <label>Region <select name="region">${REGIONS.map((x) => html`<option ${d.club.region === x ? 'selected' : ''}>${x}</option>`)}</select></label>
+        <label>Registration fee ($) <input type="number" name="fee" min="0" step="0.01" value="${d.club.registration_fee ?? ''}" style="width:120px"></label>
+        <button class="small secondary">Save</button> <span class="muted">The fee feeds the Club Program Value Index on the results.</span></form>
       <div class="tabs">${d.phases.map((p) => html`<a href="/admin/club/${clubId}?phase=${p.id}" class="${p.id === phase ? 'on' : ''}">${p.label}</a>`)}</div>
-      ${phase === 'staff' ? html`${staffTable({ staff: d.staff, files: d.files, clubId, canAct: true })}${staffSummary(d.staff, d.reqs)}` : ''}
+      ${phase === 'staff' ? html`${staffTable({ staff: d.staff, files: d.files, clubId, canAct: true })}${staffSummary(d.staff, d.reqs, d.club.tier)}` : ''}
+      ${d.reqs.filter((q) => q.section !== 'staff' && d.items[q.id]?.exempt).map((q) => html`<div class="card" id="${q.id}"><div class="row"><span style="font-weight:700;color:var(--brand)">${codeOf(q.id)}</span><strong>${q.name}</strong>
+        <span class="badge b-muted">Exempt</span><span class="small muted">${d.items[q.id].exempt_reason ?? ''}</span><span class="spacer"></span>
+        <form method="post" action="/admin/club/${clubId}/exempt/${q.id}" class="inline"><input type="hidden" name="exempt" value="0"><button class="small secondary">Remove exemption</button></form></div></div>`)}
       ${d.reqs.filter((q) => d.applies[q.id]).map((q) => {
         const sl = d.slots.filter((s) => s.req_id === q.id);
-        return html`<div class="card" id="${q.id}"><div class="row"><span style="font-weight:700;color:var(--brand)">${q.id}</span><strong>${q.name}</strong><span class="spacer"></span>
+        return html`<div class="card" id="${q.id}"><div class="row"><span style="font-weight:700;color:var(--brand)">${codeOf(q.id)}</span><strong>${q.name}</strong><span class="spacer"></span>
           <span class="small muted">${sl.length ? sl.map((s) => `${s.slot}: ${d.names[s.assessor_id]}`).join(', ') : 'Not assigned'}</span></div>
+          ${q.section !== 'staff' ? html`<details class="small"><summary>Grant exemption</summary><form method="post" action="/admin/club/${clubId}/exempt/${q.id}" class="inline">
+            <input type="hidden" name="exempt" value="1"><input name="reason" required placeholder="Reason (shown to the club)" style="min-width:260px"><button class="small secondary">Exempt this item</button></form>
+            <div class="muted">Exempt items are left out of the club's score and maximum.</div></details>` : ''}
+          ${d.items[q.id]?.club_note ? html`<div class="small"><strong>Club note:</strong> ${d.items[q.id].club_note}</div>` : ''}
           ${q.kind !== 'staff' ? evidenceBlock({ q, it: d.items[q.id] ?? { status: 'not_started' }, files: d.files.filter((f) => f.req_id === q.id), names: d.names, clubId, canAct: true, isAdmin: true }) : ''}</div>`;
       })}`, { active: '/admin' });
   });
@@ -148,6 +165,7 @@ export default function adminRoutes() {
   r.get('/phases', async (req, res) => {
     const d = await req.db(async (tx) => ({
       phases: await getPhases(tx), status: await scoringStatus(tx),
+      over: (await tx.query('select * from phase_deadlines order by phase, tier, region')).rows,
       clubs: (await tx.query('select id, name from clubs order by name')).rows,
       ext: (await tx.query('select e.*, c.name club from extensions e join clubs c on c.id = e.club_id order by e.until desc')).rows,
     }));
@@ -167,6 +185,17 @@ export default function adminRoutes() {
             <td>${p.closed ? '' : html`<form method="post" action="/admin/phases/${p.id}/close" onsubmit="return confirm('Close ${p.label}? Scores in this phase become fixed.')">
               <button class="small" ${t.res < t.app || p.submissionOpen ? 'disabled' : ''}>Close phase</button></form>`}</td></tr>`;
         })}</table></div>
+      <h2>Deadlines by tier and region</h2>
+      <p class="small muted">Overrides the deadline above for one tier, or one tier in one region (for example Tier 2 delivery and outcomes, or regional planning). Region "All" applies to the whole tier; a region-specific row wins over it.</p>
+      <div class="tablewrap"><table><tr><th>Phase</th><th>Tier</th><th>Region</th><th>Deadline</th><th></th></tr>
+        ${d.over.map((o) => html`<tr><td>${sectionLabel(o.phase)}</td><td>Tier ${o.tier}</td><td>${o.region === '*' ? 'All' : o.region}</td><td>${fmtDay(o.deadline)}</td>
+          <td><form method="post" action="/admin/phase-deadlines/delete" class="inline"><input type="hidden" name="phase" value="${o.phase}"><input type="hidden" name="tier" value="${o.tier}"><input type="hidden" name="region" value="${o.region}"><button class="small secondary">Remove</button></form></td></tr>`)}
+        ${d.over.length ? '' : html`<tr><td colspan="5" class="muted">None: every club uses the phase deadline.</td></tr>`}</table></div>
+      <form method="post" action="/admin/phase-deadlines" class="card inline">
+        <select name="phase">${d.phases.filter((p) => !p.closed).map((p) => html`<option value="${p.id}">${p.label}</option>`)}</select>
+        <select name="tier">${TIERS.map((t) => html`<option value="${t}">Tier ${t}</option>`)}</select>
+        <select name="region"><option value="*">All regions</option>${REGIONS.map((x) => html`<option>${x}</option>`)}</select>
+        <input type="date" name="deadline" required><button>Save deadline</button></form>
       <h2>Extensions</h2>
       <form method="post" action="/admin/extensions" class="card inline">
         <select name="club_id" required>${d.clubs.map((c) => html`<option value="${c.id}">${c.name}</option>`)}</select>
@@ -185,6 +214,31 @@ export default function adminRoutes() {
     await req.db((tx) => tx.query('update phases set closed_at = now() where id = $1', [req.params.id]), 'Admin closed phase');
     back(res, '/admin/phases', `${sectionLabel(req.params.id)} closed. Its leaderboard is now available.`);
   });
+  r.post('/phase-deadlines', async (req, res) => {
+    const region = ['*', ...REGIONS].includes(req.body.region) ? req.body.region : '*';
+    await req.db((tx) => tx.query(`insert into phase_deadlines(phase, tier, region, deadline) values ($1,$2,$3,$4)
+      on conflict (phase, tier, region) do update set deadline = excluded.deadline`, [req.body.phase, Number(req.body.tier), region, req.body.deadline]), 'Admin set tier deadline');
+    back(res, '/admin/phases', 'Deadline saved.');
+  });
+  r.post('/phase-deadlines/delete', async (req, res) => {
+    await req.db((tx) => tx.query('delete from phase_deadlines where phase = $1 and tier = $2 and region = $3', [req.body.phase, Number(req.body.tier), req.body.region]), 'Admin removed tier deadline');
+    back(res, '/admin/phases', 'Deadline removed.');
+  });
+  r.post('/club/:id/profile', async (req, res) => {
+    const region = REGIONS.includes(req.body.region) ? req.body.region : 'SEQ';
+    const fee = req.body.fee === undefined || req.body.fee === '' ? null : Number(req.body.fee);
+    await req.db((tx) => tx.query('update clubs set region = $2, registration_fee = $3 where id = $1', [Number(req.params.id), region, fee]), 'Admin edited club profile');
+    back(res, `/admin/club/${req.params.id}`, 'Club details saved.');
+  });
+  // Exemptions (2027 Info Pack): FQ may exempt a club from an item; it leaves the score and the maximum.
+  r.post('/club/:id/exempt/:req', async (req, res) => {
+    const on = req.body.exempt === '1';
+    const reason = String(req.body.reason ?? '').trim();
+    if (on && !reason) throw new Error('Give a reason for the exemption.');
+    await req.db((tx) => tx.query('update club_items set exempt = $3, exempt_reason = $4 where club_id = $1 and req_id = $2',
+      [Number(req.params.id), req.params.req, on, on ? reason : null]), on ? `Admin exempted item: ${reason}` : 'Admin removed exemption');
+    back(res, `/admin/club/${req.params.id}?phase=${await req.db(async (tx) => (await tx.query('select section from requirements where id = $1', [req.params.req])).rows[0]?.section ?? 'planning')}`, on ? `${codeOf(req.params.req)} exempted.` : 'Exemption removed.');
+  });
   r.post('/extensions', async (req, res) => {
     await req.db((tx) => tx.query(
       `insert into extensions(club_id, phase, until, granted_by) values ($1,$2,$3,$4)
@@ -196,10 +250,11 @@ export default function adminRoutes() {
   // ---------------------------------------------------------------- assignment
   r.get('/assignments', async (req, res) => {
     const phase = req.query.phase ?? 'planning';
+    const tier = TIERS.includes(Number(req.query.tier)) ? Number(req.query.tier) : 1;
     const d = await req.db(async (tx) => ({
       phases: await getPhases(tx),
-      clubs: (await tx.query(`select c.*, l.lead_id from clubs c left join club_leads l on l.club_id = c.id order by c.pool, c.name`)).rows,
-      reqs: (await getReqs(tx)).filter((q) => q.section === phase),
+      allClubs: (await tx.query(`select c.*, l.lead_id from clubs c left join club_leads l on l.club_id = c.id order by c.tier, c.pool, c.name`)).rows,
+      reqs: (await getReqs(tx, { tier })).filter((q) => q.section === phase),
       assessors: (await tx.query(`select id, name from users where role = 'assessor' and active order by name`)).rows,
       slots: (await tx.query('select s.* from slots s join requirements q on q.id = s.req_id where q.section = $1', [phase])).rows,
       applies: (await tx.query(`select c.id club_id, q.id req_id from clubs c cross join requirements q where q.section = $1 and item_applies(c.id, q.id)`, [phase])).rows,
@@ -207,6 +262,7 @@ export default function adminRoutes() {
         from users u left join slots s on s.assessor_id = u.id left join requirements q on q.id = s.req_id
         where u.role = 'assessor' and u.active group by u.name order by u.name`, [phase])).rows,
     }));
+    d.clubs = d.allClubs.filter((c) => c.tier === tier);
     const initials = (id) => (d.assessors.find((a) => a.id === id)?.name ?? '?').split(' ').map((w) => w[0]).join('');
     const applies = new Set(d.applies.map((a) => `${a.club_id}:${a.req_id}`));
     const pools = [...new Set(d.clubs.map((c) => c.pool))];
@@ -216,27 +272,28 @@ export default function adminRoutes() {
         The database blocks the same person holding both slots on an item.</p>
       <h2>Club leads</h2>
       <form method="post" action="/admin/leads" class="card"><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))">
-        ${d.clubs.map((c) => html`<label class="small">${c.name}<br><select name="lead_${c.id}"><option value="">(none)</option>
+        ${d.allClubs.map((c) => html`<label class="small">${c.name} <span class="muted">T${c.tier}</span><br><select name="lead_${c.id}"><option value="">(none)</option>
           ${d.assessors.map((a) => html`<option value="${a.id}" ${c.lead_id === a.id ? 'selected' : ''}>${a.name}</option>`)}</select></label>`)}
         </div><p><button class="small">Save leads</button></p></form>
-      <div class="tabs">${d.phases.map((p) => html`<a href="/admin/assignments?phase=${p.id}" class="${p.id === phase ? 'on' : ''}">${p.label}</a>`)}</div>
+      <div class="tabs">${TIERS.map((t) => html`<a href="/admin/assignments?phase=${phase}&tier=${t}" class="${t === tier ? 'on' : ''}">Tier ${t}</a>`)}</div>
+      <div class="tabs">${d.phases.map((p) => html`<a href="/admin/assignments?phase=${p.id}&tier=${tier}" class="${p.id === phase ? 'on' : ''}">${p.label}</a>`)}</div>
       <h2>Bulk assign</h2>
       <form method="post" action="/admin/assignments/bulk" class="card">
-        <input type="hidden" name="phase" value="${phase}">
+        <input type="hidden" name="phase" value="${phase}"><input type="hidden" name="tier" value="${tier}">
         <div class="row">
           <label>Assessor<br><select name="assessor_id"><option value="">(clear slot)</option>${d.assessors.map((a) => html`<option value="${a.id}">${a.name}</option>`)}</select></label>
           <label>Slot<br><select name="slot"><option value="first">First</option><option value="second">Second</option></select></label>
           <span class="small muted">Tip: one item across a whole pool for evidence items; several items at one club for a club visit.</span>
         </div>
         <p class="small"><strong>Items</strong> <span class="muted">(select one or more)</span></p>
-        <div class="row small">${d.reqs.map((q) => html`<label><input type="checkbox" name="items" value="${q.id}"> ${q.id}${q.assessors === 1 ? '*' : ''}</label>`)}</div>
+        <div class="row small">${d.reqs.map((q) => html`<label><input type="checkbox" name="items" value="${q.id}"> ${codeOf(q.id)}${q.assessors === 1 ? '*' : ''}</label>`)}</div>
         <p class="small"><strong>Clubs</strong> <span class="muted">or whole pools</span></p>
         <div class="row small">${pools.map((p) => html`<label><input type="checkbox" name="pools" value="${p}"> All Pool ${p}</label>`)}
           ${d.clubs.map((c) => html`<label><input type="checkbox" name="clubs" value="${c.id}"> ${c.name}</label>`)}</div>
         <p><button>Apply to selected</button> <span class="small muted">* data-based item: first slot only.</span></p>
       </form>
-      <h2>${sectionLabel(phase)}: who holds each slot</h2>
-      <div class="tablewrap"><table class="grid-assign"><tr><th>Club</th>${d.reqs.map((q) => html`<th title="${q.name}">${q.id}</th>`)}</tr>
+      <h2>Tier ${tier} ${sectionLabel(phase)}: who holds each slot</h2>
+      <div class="tablewrap"><table class="grid-assign"><tr><th>Club</th>${d.reqs.map((q) => html`<th title="${q.name}">${codeOf(q.id)}</th>`)}</tr>
         ${d.clubs.map((c) => html`<tr><td><strong>${c.name}</strong> <span class="muted">${c.pool}</span></td>${d.reqs.map((q) => {
           if (!applies.has(`${c.id}:${q.id}`)) return html`<td class="muted">n/a</td>`;
           const f = d.slots.find((s) => s.club_id === c.id && s.req_id === q.id && s.slot === 'first');
@@ -286,7 +343,7 @@ export default function adminRoutes() {
       return { ok, errors };
     }, 'Admin bulk assignment');
     const uniq = [...new Set(result.errors)];
-    back(res, `/admin/assignments?phase=${req.body.phase}`, `${result.ok} slot(s) updated.${uniq.length ? ` ${result.errors.length} skipped: ${uniq.slice(0, 3).join('; ')}` : ''}`);
+    back(res, `/admin/assignments?phase=${req.body.phase}&tier=${Number(req.body.tier) || 1}`, `${result.ok} slot(s) updated.${uniq.length ? ` ${result.errors.length} skipped: ${uniq.slice(0, 3).join('; ')}` : ''}`);
   });
 
   r.post('/leads', async (req, res) => {
@@ -422,8 +479,8 @@ export default function adminRoutes() {
       return { phases, boards, all };
     });
     const table = (rows, sections) => html`<div class="tablewrap"><table>
-      <tr><th class="num">Rank</th><th>Club</th><th>Pool</th>${sections.map((s) => html`<th class="num">${sectionLabel(s)}</th>`)}<th class="num">Points</th><th class="num">%</th></tr>
-      ${rows.map((r2) => html`<tr><td class="num"><strong>${r2.rank}</strong></td><td>${r2.club.name}</td><td>${r2.club.pool}</td>
+      <tr><th>Tier</th><th class="num">Rank</th><th>Club</th><th>Pool</th>${sections.map((s) => html`<th class="num">${sectionLabel(s)}</th>`)}<th class="num">Points</th><th class="num">%</th></tr>
+      ${rows.map((r2) => html`<tr><td>${r2.club.tier}</td><td class="num"><strong>${r2.rank}</strong></td><td>${r2.club.name}</td><td>${r2.club.pool}</td>
         ${sections.map((s) => html`<td class="num">${r2.bySection[s] ? `${fmtNum((r2.bySection[s].points / r2.bySection[s].max) * 100)}%` : '–'}</td>`)}
         <td class="num">${fmtNum(r2.total)} / ${fmtNum(r2.max)}</td><td class="num"><strong>${fmtNum(r2.pct)}%</strong></td></tr>`)}
     </table></div>`;
@@ -504,16 +561,16 @@ export default function adminRoutes() {
           ${released ? '' : html`<button class="small secondary">Save</button>`}</form>
           ${g.pastDeadline ? html`<span class="badge b-approved">passed</span>` : html`<span class="badge b-warn">not reached</span>`}</dd>
         <dt>Phases</dt><dd>${g.openPhases.length ? html`<span class="badge b-warn">Open: ${g.openPhases.map((p) => p.label).join(', ')}</span>` : html`<span class="badge b-approved">All closed</span>`}</dd>
-        <dt>Thresholds</dt><dd>${THRESHOLDS.map((t) => `${t.rating} ${t.min}%`).join(', ')}</dd></dl></div>
+        <dt>Thresholds</dt><dd>${TIERS.map((t) => `Tier ${t}: ${frameworkFor(t).thresholds.map((x) => `${x.rating} ${x.min}%`).join(', ')}`).join('; ')}</dd></dl></div>
       <div class="tablewrap"><table><tr><th>Club</th><th>Scoring</th><th>Lead comments</th><th>Rating</th><th></th></tr>
-        ${g.list.map((x) => html`<tr><td>${x.club.name}</td>
+        ${g.list.map((x) => html`<tr><td>${x.club.name} <span class="small muted">Tier ${x.club.tier}</span></td>
           <td>${x.unresolved ? html`<span class="badge b-bad">${x.unresolved} item(s) not final</span>` : html`<span class="badge b-approved">Complete</span>`}</td>
           <td>${x.missingComments.length ? html`<span class="badge b-warn">Missing: ${x.missingComments.map(sectionLabel).join(', ')}</span>` : html`<span class="badge b-approved">Complete</span>`}</td>
           <td style="min-width:300px">${x.projected ? html`<strong>${x.projected.rating}</strong> <span class="small muted">${Math.round(x.projected.pct)}%</span>
               ${x.projected.override ? html`<div class="small">Overridden (rule gives ${x.projected.ruleRating}): ${x.projected.override.reason}</div>`
                 : x.projected.downgradeReasons.length ? html`<div class="small muted">Score gives ${x.projected.scoreRating}; lowered: ${x.projected.downgradeReasons.join('; ')}</div>` : ''}
               ${x.confirmed ? '' : html`<div><form method="post" action="/admin/rating-override/${x.club.id}" class="inline">
-                <select name="rating" style="width:170px"><option value="">Use rule</option>${['Gold', 'Silver', 'Bronze', 'Development Committed', 'Not rated'].map((r2) => html`<option ${x.projected.override?.rating === r2 ? 'selected' : ''}>${r2}</option>`)}</select>
+                <select name="rating" style="width:170px"><option value="">Use rule</option>${[...frameworkFor(x.club.tier).thresholds.map((t) => t.rating), frameworkFor(x.club.tier).belowRating ?? 'Not rated'].map((r2) => html`<option ${x.projected.override?.rating === r2 ? 'selected' : ''}>${r2}</option>`)}</select>
                 <input name="reason" placeholder="Reason, shown to the club" style="width:170px"><button class="small secondary">Save</button></form></div>`}` : html`<span class="muted small">–</span>`}</td>
           <td><a class="btn small secondary" href="/admin/results/${x.club.id}">Preview</a></td></tr>`)}
       </table></div>
@@ -784,7 +841,7 @@ export default function adminRoutes() {
     let moved = 0;
     for (const f of files) {
       const st = await saveFile({ cycle: (String(framework.id).match(/\d{4}/) ?? [''])[0], club: f.club,
-        section: f.req_id ? sectionLabel(f.section) : 'Staff Qualifications', item: f.req_id ? `${f.req_id} ${f.req_name}` : `Certificates - ${f.person}`,
+        section: f.req_id ? sectionLabel(f.section) : 'Staff Qualifications', item: f.req_id ? `${codeOf(f.req_id)} ${f.req_name}` : `Certificates - ${f.person}`,
         filename: f.filename, buffer: Buffer.from(f.data) });
       await req.db((tx) => tx.query(`update files set storage = $2, storage_key = $3, storage_url = $4, data = null where id = $1 and storage = 'db'`,
         [f.id, st.storage, st.key, st.url ?? null]), 'Moved file to OneDrive');

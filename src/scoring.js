@@ -7,7 +7,7 @@
 //   threshold -> shield threshold standards (NN7-9): level met, On Notice or Not Met
 // Here: points = score x weighting, area and section subtotals, percentage of the applicable
 // maximum, rating from the framework thresholds, then the shield threshold rule.
-import { applicable, framework } from './catalog.js';
+import { applicable, framework, frameworkFor } from './catalog.js';
 
 export const THRESHOLDS = framework.thresholds;
 const LEVELS = ['Not rated', 'Development Committed', 'Bronze', 'Silver', 'Gold', 'Platinum'];
@@ -16,8 +16,9 @@ export const ON_NOTICE = 0.5;
 export const thresholdLabel = (code) =>
   (framework.thresholdOutcomes ?? []).find((o) => Number(o.code) === Number(code))?.label ?? (code === null || code === undefined ? 'Not assessed' : String(code));
 
-export function ratingFor(pct) {
-  return THRESHOLDS.find((t) => pct >= t.min)?.rating ?? 'Not rated';
+export function ratingFor(pct, tier = 1) {
+  const fw = frameworkFor(tier);
+  return fw.thresholds.find((t) => pct >= t.min)?.rating ?? fw.belowRating ?? 'Not rated';
 }
 
 /**
@@ -35,13 +36,15 @@ export function shieldAdjustment(thresholds) {
 }
 
 export function computeResult({ reqs, club, items, finals, prior, sections = null, override = null, highlights = {}, reviewFrom = {} }) {
-  const rolling = framework.partialPlanning?.rollingAverage && framework.partialPlanning.pools?.includes(club.pool);
+  const fw = frameworkFor(club.tier);
+  const rolling = fw.partialPlanning?.rollingAverage && fw.partialPlanning.pools?.includes(club.pool);
   const lines = [];
   const compliance = [];
   const thresholds = [];
   for (const r of reqs) {
     if (sections && !sections.includes(r.section)) continue;
     const a = applicable(r, club, items[r.id]);
+    if (a.hidden || a.exempt) continue;   // another tier's item, or exempted by FQ
     if (r.type === 'yesno') {
       compliance.push({ id: r.id, name: r.name, met: finals[r.id] === undefined ? null : Number(finals[r.id]) >= 1 });
       continue;
@@ -79,9 +82,9 @@ export function computeResult({ reqs, club, items, finals, prior, sections = nul
   }
   const totals = withPct(sum(lines));
   const pctExact = totals.max ? (totals.points / totals.max) * 100 : 0;
-  const scoreRating = ratingFor(pctExact);
+  const scoreRating = ratingFor(pctExact, club.tier);
   const adj = shieldAdjustment(thresholds);
-  const ruleRating = adj.downgrade ? LEVELS[Math.max(0, LEVELS.indexOf(scoreRating) - adj.downgrade)] : scoreRating;
+  const ruleRating = adj.downgrade && LEVELS.includes(scoreRating) ? LEVELS[Math.max(0, LEVELS.indexOf(scoreRating) - adj.downgrade)] : scoreRating;
   const rating = override?.rating ?? ruleRating;
 
   // Top 5 lists: strengths = full marks, highest weighting first; improve = most points missed.

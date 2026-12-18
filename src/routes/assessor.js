@@ -1,7 +1,7 @@
 import express from 'express';
 import { num } from '../db.js';
 import { html, raw, progressBar, fmtDate, fmtDay, fmtNum, TICK_LABEL } from '../html.js';
-import { sectionLabel, framework } from '../catalog.js';
+import { sectionLabel, framework, frameworkFor, codeOf, ssItemFor, tierOfReq } from '../catalog.js';
 import { scoreText } from '../scoring.js';
 import { suggestStaffScores } from '../staffCalc.js';
 import { getReqs, getClub, getItems, getFiles, getStaff, getPhases, submissionProgress, sumProgress, clubResult } from '../model.js';
@@ -67,7 +67,7 @@ export default function assessorRoutes() {
             const docs = c.items.filter((i) => i.kind === 'document');
             const sub = docs.filter((i) => i.status && i.status !== 'not_started').length;
             const ok = docs.filter((i) => i.status === 'approved').length;
-            return html`<tr><td><strong>${c.name}</strong></td><td class="small">${c.items.map((i) => i.req_id).join(', ')}</td>
+            return html`<tr><td><strong>${c.name}</strong></td><td class="small">${c.items.map((i) => codeOf(i.req_id)).join(', ')}</td>
               <td style="min-width:180px">${docs.length ? html`${progressBar(ok, sub - ok, docs.length)}<span class="small muted">${sub} of ${docs.length} submitted, ${ok} verified</span>` : html`<span class="small muted">Observed or data items</span>`}</td>
               <td><a class="btn small secondary" href="/assessor/club/${c.id}?phase=${p.id}">Open</a></td></tr>`;
           })}</table></div>`;
@@ -78,7 +78,7 @@ export default function assessorRoutes() {
           const todo = c.items.filter((i) => !i.scored);
           return html`<tr><td><strong>${c.name}</strong></td>
             <td>${lock ? html`<span class="badge b-done">&#10003; Locked</span>`
-              : todo.length ? html`<span class="badge b-warn">${todo.length} to score</span> <span class="small muted">${todo.map((i) => i.req_id).join(', ')}</span>`
+              : todo.length ? html`<span class="badge b-warn">${todo.length} to score</span> <span class="small muted">${todo.map((i) => codeOf(i.req_id)).join(', ')}</span>`
                 : html`<span class="badge b-submitted">Ready to lock</span>`}</td>
             <td>${lock ? '' : html`<a class="btn small" href="/assessor/club/${c.id}?phase=${p.id}">Open</a>`}</td></tr>`;
         })}</table></div>`;
@@ -90,7 +90,7 @@ export default function assessorRoutes() {
       <p class="sub">Your items by phase. Scoring is blind: you cannot see anyone else's scores or progress.</p>
       ${d.thirds.length ? html`<h2>Third assessments</h2>
         <div class="tablewrap"><table><tr><th>Club</th><th>Item</th><th>Assigned</th><th>Status</th><th></th></tr>
-        ${d.thirds.map((t) => html`<tr><td>${t.club}</td><td>${t.req_id} ${t.item}</td><td>${fmtDate(t.assigned_at)}</td>
+        ${d.thirds.map((t) => html`<tr><td>${t.club}</td><td>${codeOf(t.req_id)} ${t.item}</td><td>${fmtDate(t.assigned_at)}</td>
           <td>${t.final_score !== null ? html`<span class="badge b-done">Decided: ${fmtNum(t.final_score)}</span>` : html`<span class="badge b-warn">Awaiting your decision</span>`}</td>
           <td><a class="btn small ${t.final_score !== null ? 'secondary' : ''}" href="/assessor/third/${t.club_id}/${t.req_id}">Open</a></td></tr>`)}
         </table></div>${openThirds.length ? '' : ''}` : ''}
@@ -112,14 +112,14 @@ export default function assessorRoutes() {
     const { rows: mySlots } = await tx.query(
       `select s.req_id, s.slot from slots s join requirements q on q.id = s.req_id
        where s.club_id = $1 and q.section = $2 and item_applies($1, s.req_id) order by q.sort`, [clubId, phase]);
-    const reqs = (await getReqs(tx)).filter((q) => mySlots.some((m) => m.req_id === q.id));
+    const reqs = (await getReqs(tx, club)).filter((q) => mySlots.some((m) => m.req_id === q.id));
     const { rows: crit } = await tx.query('select * from requirement_criteria where req_id = any($1::text[])', [reqs.map((q) => q.id)]);
     const { rows: scores } = await tx.query('select * from scores where club_id = $1', [clubId]); // RLS: own rows only
     const { rows: prior } = await tx.query('select req_id, score from prior_scores where club_id = $1', [clubId]);
     const items = await getItems(tx, clubId);
     const { rows: names } = await tx.query(`select id, name from users where role in ('assessor','admin')`);
     const { rows: [lock] } = await tx.query('select locked_at from score_locks where club_id = $1 and phase = $2', [clubId, phase]);
-    const phases = await getPhases(tx);
+    const phases = await getPhases(tx, clubId);
     const staffSlot = phase === 'staff' && mySlots.length > 0;
     const staffRows = staffSlot ? await getStaff(tx, clubId) : [];
     return {
@@ -129,7 +129,7 @@ export default function assessorRoutes() {
       prior: Object.fromEntries(prior.map((p) => [p.req_id, num(p.score)])),
       files: await getFiles(tx, clubId), names: Object.fromEntries(names.map((n) => [n.id, n.name])),
       staff: staffRows,
-      suggest: staffSlot ? suggestStaffScores(staffRows) : {},
+      suggest: staffSlot ? suggestStaffScores(staffRows, club.tier) : {},
     };
   });
 
@@ -214,7 +214,7 @@ export default function assessorRoutes() {
     const { rows: [t] } = await tx.query('select * from third_assignments where club_id = $1 and req_id = $2', [clubId, req.params.req]);
     if (!t) return null;
     const club = await getClub(tx, clubId);
-    const q = (await getReqs(tx)).find((x) => x.id === req.params.req);
+    const q = (await getReqs(tx, club)).find((x) => x.id === req.params.req);
     const { rows: [crit] } = await tx.query('select * from requirement_criteria where req_id = $1', [q.id]);
     // RLS returns first and second scores only because this person is the third assessor and both have locked.
     const { rows: scores } = await tx.query(
@@ -234,7 +234,7 @@ export default function assessorRoutes() {
     const criteria = d.crit.criteria ?? [];
     res.page('Third assessment', html`
       <p><a href="/assessor">&larr; My work</a></p>
-      <h1>Third assessment: ${d.q.id} ${d.q.name}</h1>
+      <h1>Third assessment: ${codeOf(d.q.id)} ${d.q.name}</h1>
       <p class="sub">${d.club.name}, max ${d.q.max_score}, weighting ${d.q.weight}. Read both assessors' comments, check the evidence, then mark the criteria yourself. Your score becomes the final score.</p>
       <div class="grid">${['first', 'second'].map((sl) => s[sl] ? html`<div class="card"><div class="small muted">${sl} assessor, ${s[sl].name}</div>
         <div class="stat">${scoreText(d.q, s[sl].score)}</div><div class="small">${s[sl].comment ?? html`<span class="muted">No comment</span>`}</div></div>` : '')}</div>
@@ -244,7 +244,7 @@ export default function assessorRoutes() {
           return html`<tr><td>${i + 1}</td><td class="small">${c}</td><td class="${a} ${a !== b ? 'diff' : ''}">${TICK_LABEL[a] ?? ''}</td><td class="${b} ${a !== b ? 'diff' : ''}">${TICK_LABEL[b] ?? ''}</td></tr>`;
         })}</table></div>` : ''}
       <h2>Evidence</h2>
-      ${d.q.section === 'staff' ? html`<div class="guid">${d.q.guidance}</div>${suggestStaffScores(d.staff)[d.q.id] ? suggestionBox(suggestStaffScores(d.staff)[d.q.id], d.q) : ''}${staffTable({ staff: d.staff, files: d.allFiles, clubId: d.club.id, canAct: false })}`
+      ${d.q.section === 'staff' ? html`<div class="guid">${d.q.guidance}</div>${suggestStaffScores(d.staff, d.club.tier)[d.q.id] ? suggestionBox(suggestStaffScores(d.staff, d.club.tier)[d.q.id], d.q) : ''}${staffTable({ staff: d.staff, files: d.allFiles, clubId: d.club.id, canAct: false })}`
         : evidenceBlock({ q: d.q, it: d.item ?? { status: 'not_started' }, files: d.files, names: {}, clubId: d.club.id, canAct: false })}
       <details><summary>Descriptor</summary><div class="criteria">${d.crit.descriptor}</div></details>
       <h2>Your decision</h2>
@@ -282,7 +282,7 @@ export default function assessorRoutes() {
       const { rows: [l] } = await tx.query('select 1 from club_leads where club_id = $1', [clubId]);
       if (!l) return null;
       const club = await getClub(tx, clubId);
-      const reqs = await getReqs(tx);
+      const reqs = await getReqs(tx, club);
       const items = await getItems(tx, clubId);
       const staff = await getStaff(tx, clubId);
       // Leads see final (resolved) scores only. Individual blind scores are not visible to them.
@@ -294,7 +294,7 @@ export default function assessorRoutes() {
       const all = res.filter((x) => x.applies).every((x) => x.final_score !== null);
       const result = all ? await clubResult(tx, club, reqs, items) : null;
       const { rows: hl } = await tx.query('select kind, items from lead_highlights where club_id = $1', [clubId]);
-      return { club, reqs, items, staff, res, comments: Object.fromEntries(cm.map((c) => [c.section, c])), phases: await getPhases(tx), released: released.r,
+      return { club, reqs, items, staff, res, comments: Object.fromEntries(cm.map((c) => [c.section, c])), phases: await getPhases(tx, clubId), released: released.r,
         result, picks: Object.fromEntries(hl.map((h) => [h.kind, h.items])) };
     });
     if (!d) return res.status(404).page('Not found', html`<h1>Not your club</h1>`, { active: '/assessor' });
@@ -315,7 +315,7 @@ export default function assessorRoutes() {
           ${pr ? progressBar(pr.approved, pr.submitted, pr.total) : ''}
           ${done ? html`<details><summary>Final scores (${lines.length} items)</summary><div class="tablewrap"><table>
               <tr><th>Item</th><th>Line item</th><th class="num">Final</th></tr>
-              ${lines.map((q) => html`<tr><td>${q.id}</td><td>${q.name}</td><td class="num">${q.type === 'threshold' || q.type === 'yesno' ? scoreText(q, resBy[q.id].final_score) : `${fmtNum(resBy[q.id].final_score)} / ${q.max_score}`}</td></tr>`)}
+              ${lines.map((q) => html`<tr><td>${codeOf(q.id)}</td><td>${q.name}</td><td class="num">${q.type === 'threshold' || q.type === 'yesno' ? scoreText(q, resBy[q.id].final_score) : `${fmtNum(resBy[q.id].final_score)} / ${q.max_score}`}</td></tr>`)}
             </table></div></details>` : html`<p class="small muted">Final scores and feedback open once every item in this section is reconciled.</p>`}
           ${commentForm(d, p.id, done)}
         </div>`;
@@ -390,10 +390,11 @@ export function suggestionBox(sg, q) {
 }
 
 function scoreInputs(q, crit, mine, enabled, formId = 'scoreform', suggested = null) {
-  if (q.id === framework.staffScoring?.ssItem) {
+  const fw = frameworkFor(tierOfReq(q.id));
+  if (q.id === ssItemFor(tierOfReq(q.id))) {
     const fs = formId ? `form="${formId}"` : '';
     return html`<label class="small" style="display:block">Sports science category (from the certificate)<br><select name="s_${q.id}" ${raw(fs)} ${enabled ? '' : 'disabled'}><option value=""></option>
-      ${framework.staffScoring.sportsScienceTable.map((t) => html`<option value="${t.score}" ${mine && num(mine.score) === Number(t.score) ? 'selected' : ''}>${t.qualification} (${t.score})</option>`)}</select></label><div style="height:6px"></div>`;
+      ${fw.staffScoring.sportsScienceTable.map((t) => html`<option value="${t.score}" ${mine && num(mine.score) === Number(t.score) ? 'selected' : ''}>${t.qualification} (${t.score})</option>`)}</select></label><div style="height:6px"></div>`;
   }
   const f = formId ? `form="${formId}"` : '';
   const dis = enabled ? '' : 'disabled';
@@ -409,8 +410,8 @@ function scoreInputs(q, crit, mine, enabled, formId = 'scoreform', suggested = n
   }
   if (q.type === 'threshold') {
     return html`<label class="small">Shield threshold outcome<br><select name="s_${q.id}" ${raw(f)} ${dis}><option value=""></option>
-      ${(framework.thresholdOutcomes ?? []).map((o) => html`<option value="${o.code}" ${mine && num(mine.score) === Number(o.code) ? 'selected' : ''}>${o.label}</option>`)}</select></label>
-      <div class="small muted">${framework.thresholdRule?.description ?? ''}</div>`;
+      ${(fw.thresholdOutcomes ?? []).map((o) => html`<option value="${o.code}" ${mine && num(mine.score) === Number(o.code) ? 'selected' : ''}>${o.label}</option>`)}</select></label>
+      <div class="small muted">${fw.thresholdRule?.description ?? ''}</div>`;
   }
   if (q.type === 'yesno') {
     return html`<label class="small">Outcome<br><select name="s_${q.id}" ${raw(f)} ${dis}><option value=""></option>
@@ -425,7 +426,7 @@ function itemCard(q, d, scoringOpen) {
   const mine = d.mine[q.id];
   const crit = d.crit[q.id] ?? {};
   return html`<div class="card" id="${q.id}">
-    <div class="row"><span class="code" style="font-weight:700;color:var(--brand)">${q.id}</span><strong>${q.name}</strong>
+    <div class="row"><span class="code" style="font-weight:700;color:var(--brand)">${codeOf(q.id)}</span><strong>${q.name}</strong>
       <span class="spacer"></span>
       ${d.prior[q.id] !== undefined ? html`<span class="small muted">Last cycle: ${fmtNum(d.prior[q.id])}</span>` : ''}
       ${mine ? html`<span class="badge b-done">My score ${q.type === 'threshold' || q.type === 'yesno' ? scoreText(q, mine.score) : `${fmtNum(mine.score)} / ${q.max_score}`}</span>` : html`<span class="badge b-muted">Not scored</span>`}</div>

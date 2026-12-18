@@ -1,7 +1,7 @@
 // Fictional clubs, people and dummy evidence (spec section 8). No real clubs or people.
 // autoComplete() is reused by the demo "fast-forward" so a whole cycle can be shown.
 import { sys, schemaVersion } from './db.js';
-import { catalogRows, framework } from './catalog.js';
+import { catalogRows, framework, frameworkFor, ssItemFor, staffPositions } from './catalog.js';
 import { suggestStaffScores } from './staffCalc.js';
 import { issueLink } from './auth.js';
 
@@ -37,6 +37,9 @@ export const CLUBS = [
   { key: 'northgate', name: 'Northgate Athletic', pool: 'B', shield: 'Silver', q: 0.7, contact: ['Casey Walsh', 'td@northgate-athletic.example'] },
   { key: 'bayside', name: 'Bayside Wanderers', pool: 'A', shield: 'Gold', q: 0.8, contact: ['Morgan Ellis', 'td@bayside-wanderers.example'] },
   { key: 'westfield', name: 'Westfield City', pool: 'C', shield: 'Development Committed', q: 0.42, contact: ['Jesse Park', 'td@westfield-city.example'] },
+  // Tier 2: all Tier 2 clubs are Pool C and are assessed in full every year.
+  { key: 'lakeside', name: 'Lakeside Juniors FC', tier: 2, region: 'SEQ', pool: 'C', shield: 'None', q: 0.6, contact: ['Avery Stone', 'td@lakeside-juniors.example'] },
+  { key: 'plains', name: 'Northern Plains FC', tier: 2, region: 'Regional', pool: 'C', shield: 'Development Committed', q: 0.52, contact: ['Rowan Price', 'td@northern-plains.example'] },
 ];
 export const ASSESSORS = [
   ['Sam Reid', 'sam.reid@fq-assess.example'],
@@ -50,15 +53,18 @@ export const ASSESSORS = [
 ];
 const DATA_OFFICER = ['Riley Quinn', 'riley.quinn@fq-assess.example'];
 const ADMIN = ['Alex Admin', 'admin@fq-assess.example'];
-const LEADS = { riverside: 0, coastal: 1, highland: 2, northgate: 3, bayside: 4, westfield: 5 };
+const LEADS = { riverside: 0, coastal: 1, highland: 2, northgate: 3, bayside: 4, westfield: 5, lakeside: 6, plains: 7 };
 const OPTIONAL_PICKS = { coastal: ['P1', 'P8', 'P14'], bayside: ['P3', 'P6', 'P11'], highland: ['P1', 'P9', 'P15'], westfield: ['P4', 'P10', 'P14'] };
 
 // Staff table template: [position, team, gender]. Qualifications are chosen per club from the
 // framework's lookup tables, so the staff calculator has realistic inputs.
-const STAFF = [
-  ['Technical Director', '', 'M'], ['Head of Youth Academy', '', 'M'], ['Head of Junior Academy', '', 'F'],
-  ['Head of Girls Academy', '', 'F'], ['Head of Goalkeeping', '', 'M'], ['Female Technical Lead', '', 'F'],
-  ['Head of Sports Science and Medicine', '', 'M'],
+const LEAD_GENDER = { 'Head of Junior Academy': 'F', 'Head of Girls Academy': 'F', 'Female Technical Lead': 'F' };
+// Leadership rows come from the tier's staff roles; coaching rows are shared.
+const staffTemplate = (tier) => [
+  ...staffPositions(tier).filter((p) => !['Head Coach', 'Goalkeeping Coach', 'Assistant Coach'].includes(p)).map((p) => [p, '', LEAD_GENDER[p] ?? 'M']),
+  ...COACHING,
+];
+const COACHING = [
   ['Head Coach', 'U18 Boys', 'M'], ['Head Coach', 'U17 Girls', 'F'], ['Head Coach', 'U16 Boys', 'M'], ['Head Coach', 'U15 Boys', 'M'],
   ['Head Coach', 'U15 Girls', 'F'], ['Head Coach', 'U14 Boys', 'M'], ['Head Coach', 'U14 Girls', 'F'], ['Head Coach', 'U13 Boys', 'M'],
   ['Head Coach', 'U13 Girls', 'F'], ['Head Coach', 'U12 Boys', 'M'], ['Head Coach', 'U11 Boys', 'M'], ['Head Coach', 'U11 Girls', 'F'],
@@ -141,6 +147,7 @@ export async function autoComplete({ phases, leaveDisputes = 0, close = true, co
   for (const phase of phases) {
     const preqs = reqs.filter((r) => r.section === phase);
     await db.query('update phases set deadline = least(coalesce(deadline, current_date - 1), current_date - 1) where id = $1', [phase]);
+    await db.query('update phase_deadlines set deadline = least(coalesce(deadline, current_date - 1), current_date - 1) where phase = $1', [phase]);
     for (const [ci, club] of clubs.entries()) {
       const cfg = CLUBS.find((c) => c.name === club.name) ?? { q: 0.6 };
       const contact = (await db.query('select id from users where club_id = $1 order by id limit 1', [club.id])).rows[0]?.id ?? admin;
@@ -149,7 +156,7 @@ export async function autoComplete({ phases, leaveDisputes = 0, close = true, co
         const { rows: [{ n }] } = await db.query('select count(*)::int n from staff_rows where club_id = $1', [club.id]);
         if (!n) await addStaff(club, contact, 'approved');
         await db.query(`update staff_rows set status = 'approved', verification = 'verified' where club_id = $1 and status = 'submitted'`, [club.id]);
-        staffSuggest = suggestStaffScores((await db.query('select * from staff_rows where club_id = $1 order by id', [club.id])).rows);
+        staffSuggest = suggestStaffScores((await db.query('select * from staff_rows where club_id = $1 order by id', [club.id])).rows, club.tier);
       }
       for (const [ii, req] of preqs.entries()) {
         const { rows: [{ applies }] } = await db.query('select item_applies($1,$2) as applies', [club.id, req.id]);
@@ -182,7 +189,7 @@ export async function autoComplete({ phases, leaveDisputes = 0, close = true, co
           const s = genScore(req, cfg.q, rand, h.slot === 'second' ? firstScore : null);
           // Staff items: the first assessor accepts the calculated suggestion where there is one.
           if (req.section === 'staff' && h.slot === 'first' && staffSuggest[req.id]?.score != null) s.score = staffSuggest[req.id].score;
-          if (req.id === framework.staffScoring?.ssItem) s.score = cfg.q > 0.7 ? 3 : 2; // assessor's category: degree or TAFE
+          if (req.id === ssItemFor(club.tier)) s.score = cfg.q > 0.7 ? 3 : 2; // assessor's category: degree or TAFE
           if (req.id === 'NN7' && cfg.key === 'riverside') s.score = 0.5; // on notice again: shows the downgrade rule
           if (req.id === 'NN9' && cfg.key === 'riverside' && h.slot === 'second') s.score = firstScore.score === 3 ? 2 : 3; // left for a third assessor
           await as(h.assessor_id);
@@ -251,15 +258,17 @@ async function addStaff(club, uploader, status) {
   const q = CLUBS.find((c) => c.name === club.name)?.q ?? 0.6;
   const pick = (list) => list[Math.min(list.length - 1, Math.floor((1 - q) * list.length * 1.3 + rand() * 1.6))];
   let tdName = null;
-  for (const [i, [position, team, gender]] of STAFF.entries()) {
+  const template = staffTemplate(club.tier ?? 1);
+  const leaders = template.filter(([, team]) => !team).length;
+  for (const [i, [position, team, gender]] of template.entries()) {
     let person = `${FIRST[(i + club.id) % 12]} ${LAST[(i * 5 + club.id) % 12]}`;
     // The Technical Director also coaches the U14 boys: the calculator lowers that coaching score by 1.
     if (position === 'Technical Director') tdName = person;
     if (team === 'U14 Boys' && tdName) person = tdName;
     const qual = position === 'Technical Director' ? (q > 0.75 ? 'A Diploma + 5+ years at the Current Club' : q > 0.55 ? 'A Diploma or Equivalent' : 'B Diploma or Equivalent')
       : position === 'Head of Sports Science and Medicine' ? (q > 0.7 ? 'Bachelor of Exercise and Sport Science' : 'Certificate IV in Fitness')
-      : position === 'Head of Goalkeeping' ? (q > 0.7 ? 'B Diploma GK or Level 2 GK' : 'C Diploma GK or Level 1 GK')
-      : i < 7 ? pick(COACH_QUALS.slice(0, 3)) : pick(COACH_QUALS);
+      : /Goalkeep/.test(position) ? (q > 0.7 ? 'B Diploma GK or Level 2 GK' : 'C Diploma GK or Level 1 GK')
+      : i < leaders ? pick(COACH_QUALS.slice(0, 3)) : pick(COACH_QUALS);
     const employment = i < 4 ? (q > 0.65 || i === 0 ? 'Full Time' : 'Part Time') : position === 'Head Coach' ? 'Casual' : 'Part Time';
     const { rows: [row] } = await db.query(
       `insert into staff_rows(club_id, position, person, gender, team, qualification, qual_years, qual_expiry, fa_number, blue_card,
@@ -284,12 +293,16 @@ export async function seed({ issueLinks = true } = {}) {
   }
   for (const r of reqs) {
     await db.query(
-      `insert into requirements(id, section, grp, name, kind, type, assessors, evidence, max_score, weight, guidance, n_criteria, unit,
-        mandatory, optional, only_shields, except_shields, sort) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
-      [r.id, r.section, r.grp, r.name, r.kind, r.type, r.assessors, r.evidence, r.max_score, r.weight, r.guidance, r.n_criteria, r.unit,
+      `insert into requirements(id, code, tier, section, grp, name, kind, type, assessors, evidence, max_score, weight, guidance, n_criteria, unit,
+        mandatory, optional, only_shields, except_shields, sort) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
+      [r.id, r.code, r.tier, r.section, r.grp, r.name, r.kind, r.type, r.assessors, r.evidence, r.max_score, r.weight, r.guidance, r.n_criteria, r.unit,
         r.mandatory, r.optional, r.only_shields, r.except_shields, r.sort]);
     await db.query('insert into requirement_criteria(req_id, descriptor, criteria, bands) values ($1,$2,$3,$4)',
       [r.id, r.descriptor, JSON.stringify(r.criteria), r.bands ? JSON.stringify(r.bands) : null]);
+  }
+  // Tier 2 timeline (Info Pack 2027): submissions March to July; regional planning due 31 May.
+  for (const ph of ['delivery', 'outcomes']) {
+    await db.query(`insert into phase_deadlines(phase, tier, region, deadline) values ($1, 2, '*', $2)`, [ph, daysFromNow(deadlines[ph] + 14)]);
   }
   const settings = {
     cycle: '2027', internal_deadline: daysFromNow(-1), released_at: '',
@@ -307,20 +320,22 @@ export async function seed({ issueLinks = true } = {}) {
   }
   const clubIds = {};
   for (const c of CLUBS) {
-    const { rows: [club] } = await db.query('insert into clubs(name, pool, current_shield) values ($1,$2,$3) returning id', [c.name, c.pool, c.shield]);
+    const { rows: [club] } = await db.query('insert into clubs(name, tier, region, pool, current_shield, registration_fee) values ($1,$2,$3,$4,$5,$6) returning id',
+      [c.name, c.tier ?? 1, c.region ?? 'SEQ', c.pool, c.shield, c.fee ?? Math.round(900 + c.q * 1200)]);
+    const ownReqs = reqs.filter((r) => r.tier === (c.tier ?? 1));
     clubIds[c.key] = club.id;
     c.userId = (await db.query(`insert into users(email, name, role, club_id, is_primary) values ($1,$2,'club',$3,true) returning id`,
       [c.contact[1], c.contact[0], club.id])).rows[0].id;
     await db.query('insert into club_leads(club_id, lead_id) values ($1,$2)', [club.id, assessorIds[LEADS[c.key]]]);
-    const partial = framework.partialPlanning?.pools.includes(c.pool);
-    for (const r of reqs) {
+    const partial = frameworkFor(c.tier).partialPlanning?.pools.includes(c.pool);
+    for (const r of ownReqs) {
       if (r.section === 'staff') continue;
       const selected = !r.optional || !partial || (OPTIONAL_PICKS[c.key] ?? []).includes(r.id);
       await db.query('insert into club_items(club_id, req_id, selected) values ($1,$2,$3)', [club.id, r.id, selected]);
     }
     // previous cycle scores, shown to assessors and used for planning carry-forward
     const rand = rng(club.id * 97);
-    for (const r of reqs.filter((x) => x.type !== 'yesno')) {
+    for (const r of ownReqs.filter((x) => x.type !== 'yesno')) {
       const score = r.type === 'threshold'
         ? (c.key === 'riverside' && r.id === 'NN7' ? 0.5 : { Gold: 4, Silver: 3, Bronze: 2 }[c.shield] ?? 1)
         : r1(Math.min(r.max_score, Math.max(0, r.max_score * (c.q + (rand() - 0.5) * 0.3))));
@@ -349,7 +364,7 @@ export async function seed({ issueLinks = true } = {}) {
     where club_id = $1 and req_id = 'D3'`, [clubIds.riverside, assessorIds[2]]);
   const rand = rng(5);
   for (const key of ['coastal', 'northgate', 'bayside', 'highland']) {
-    for (const r of reqs.filter((x) => x.section === 'delivery' && x.kind === 'document')) {
+    for (const r of reqs.filter((x) => x.section === 'delivery' && x.kind === 'document' && x.tier === 1)) {
       if (rand() < ({ coastal: 0.8, bayside: 0.7, northgate: 0.5, highland: 0.25 }[key])) await upload(key, r.id, `${r.id}_${key}_submission.pdf`);
     }
   }

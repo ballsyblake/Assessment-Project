@@ -5,6 +5,7 @@ import { sys } from '../db.js';
 import { html, statusBadge, fmtDate, kb, VERIF_LABEL } from '../html.js';
 import { sendMail } from '../mail.js';
 import { baseUrl } from '../auth.js';
+import { codeOf } from '../catalog.js';
 
 const go = (req, res, msg) => {
   const u = new URL(req.get('referer') ?? `${baseUrl()}/`);
@@ -63,8 +64,8 @@ export default function reviewRoutes() {
     }, 'Flagged missing item');
     const { rows: contacts } = await sys().query('select email, name from users where club_id = $1 and active', [clubId]);
     for (const c of contacts) {
-      await sendMail(c.email, `Please check: ${q.id} ${q.name}`,
-        `Hello ${c.name},\n\nFQ has noticed there is no submission yet for ${q.id} ${q.name}. Please check whether evidence should be uploaded for this item.\n\nSign in with your personal link to upload.`);
+      await sendMail(c.email, `Please check: ${codeOf(q.id)} ${q.name}`,
+        `Hello ${c.name},\n\nFQ has noticed there is no submission yet for ${codeOf(q.id)} ${q.name}. Please check whether evidence should be uploaded for this item.\n\nSign in with your personal link to upload.`);
     }
     go(req, res, `${req.params.req} flagged. ${contacts.length} club contact(s) emailed.`);
   });

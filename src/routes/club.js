@@ -1,7 +1,7 @@
 import express from 'express';
 import multer from 'multer';
 import { html, statusBadge, progressBar, fmtDate, fmtDay, kb, shield, fmtNum } from '../html.js';
-import { SECTIONS, sectionLabel, applicable, STAFF_POSITIONS, STAFF_TEAMS, QUALIFICATION_GROUPS, QUAL_YEARS, framework } from '../catalog.js';
+import { SECTIONS, sectionLabel, applicable, staffPositions, staffTeams, ssRole, QUALIFICATION_GROUPS, QUAL_YEARS, framework, frameworkFor, codeOf } from '../catalog.js';
 import { getReqs, getClub, getItems, getFiles, getStaff, getPhases, submissionProgress } from '../model.js';
 import { issueLink } from '../auth.js';
 import { saveFile, removeFiles } from '../storage.js';
@@ -15,7 +15,8 @@ const back = (res, target, msg) => {
 const ALLOWED = /\.(pdf|docx?|xlsx?|pptx?|csv|png|jpe?g|txt|mp4|mov)$/i;
 const today = () => new Date().toISOString().slice(0, 10);
 const LOCKED = ['approved', 'not_accepted'];
-const SS_ROLE = framework.staffScoring?.positions?.T07 ?? 'Head of Sports Science and Medicine';
+// Only Tier 1 has a Head of Sports Science role; other tiers' position lists do not include it.
+const SS_ROLE = ssRole(1) ?? 'Head of Sports Science and Medicine';
 
 // Is the club allowed to upload for this item right now? (The database enforces the same rule.)
 function canUpload(phase, extension, item) {
@@ -36,9 +37,9 @@ export default function clubRoutes() {
 
   const load = (req) => req.db(async (tx) => {
     const club = await getClub(tx, req.user.club_id);
-    const reqs = await getReqs(tx);
+    const reqs = await getReqs(tx, club);
     const items = await getItems(tx, club.id);
-    const phases = await getPhases(tx);
+    const phases = await getPhases(tx, club.id);
     const ext = (await tx.query('select * from extensions where club_id = $1', [club.id])).rows;
     return { club, reqs, items, phases, ext };
   });
@@ -54,12 +55,12 @@ export default function clubRoutes() {
     const link = (s) => (s === 'staff' ? '/club/staff' : `/club/s/${s}`);
     res.page('Dashboard', html`
       <h1>${d.club.name}</h1>
-      <p class="sub">${framework.name}, Pool ${d.club.pool}</p>
+      <p class="sub">${frameworkFor(d.club.tier).name}, Pool ${d.club.pool}, ${d.club.region}</p>
       ${extra.result ? html`<div class="notice row">${shield(extra.result.rating, 40)}<div><strong>Your results are available.</strong>
         <a href="/club/results">View results</a></div></div>` : ''}
       ${returned.length || extra.staff.some((s) => s.status === 'returned') ? html`<div class="warnbox"><strong>Needs your attention:</strong>
         item(s) returned with a comment from FQ.
-        ${returned.map((i) => html` <a href="/club/s/${d.reqs.find((x) => x.id === i.req_id).section}#${i.req_id}">${i.req_id}</a>`)}
+        ${returned.map((i) => html` <a href="/club/s/${d.reqs.find((x) => x.id === i.req_id).section}#${i.req_id}">${codeOf(i.req_id)}</a>`)}
         ${extra.staff.some((s) => s.status === 'returned') ? html` <a href="/club/staff">staff table</a>` : ''}</div>` : ''}
       <ul class="sections">
         ${SECTIONS.map((s) => {
@@ -87,8 +88,9 @@ export default function clubRoutes() {
     const reqs = d.reqs.filter((x) => x.section === section);
     const phase = d.phases.find((p) => p.id === section);
     const extension = d.ext.find((e) => e.phase === section);
-    const partial = section === 'planning' && framework.partialPlanning?.pools.includes(d.club.pool);
-    const maxOpt = framework.partialPlanning?.maxOptional ?? 0;
+    const fw = frameworkFor(d.club.tier);
+    const partial = section === 'planning' && Boolean(fw.partialPlanning?.pools.includes(d.club.pool));
+    const maxOpt = fw.partialPlanning?.maxOptional ?? 0;
     const chosen = reqs.filter((x) => x.optional && d.items[x.id]?.selected).length;
     let lastGroup = '';
     res.page(sectionLabel(section), html`
@@ -106,11 +108,11 @@ export default function clubRoutes() {
         const open = canUpload(phase, extension, it);
         const isDoc = q.kind === 'document';
         if (!a.applies && !(partial && q.optional)) {
-          return html`${grp}<div class="card item" id="${q.id}" style="opacity:.6"><div class="code">${q.id}</div>
-            <div><strong>${q.name}</strong><div class="guid">${a.why}</div></div><div><span class="badge b-muted">Not applicable</span></div></div>`;
+          return html`${grp}<div class="card item" id="${q.id}" style="opacity:.6"><div class="code">${codeOf(q.id)}</div>
+            <div><strong>${q.name}</strong><div class="guid">${a.why}</div></div><div><span class="badge b-muted">${a.exempt ? 'Exempt' : 'Not applicable'}</span></div></div>`;
         }
         return html`${grp}<div class="card item" id="${q.id}">
-          <div class="code">${q.id}</div>
+          <div class="code">${codeOf(q.id)}</div>
           <div>
             <strong>${q.name}</strong>
             <div class="guid">${q.guidance}</div>
@@ -133,6 +135,10 @@ export default function clubRoutes() {
                 <button class="small">${it.status === 'not_started' ? 'Upload and submit' : it.status === 'returned' ? 'Upload and resubmit' : 'Add files'}</button></form>` : ''}
             ${it.status === 'returned' && fl.length && open ? html`<form class="inline" method="post" action="/club/item/${q.id}/resubmit"><button class="small secondary">Resubmit without new files</button></form>` : ''}
             ${locked && isDoc ? html`<div class="small muted">Locked.</div>` : ''}
+            ${isDoc ? (!locked && open ? html`<form class="inline" method="post" action="/club/item/${q.id}/note" style="margin-top:6px">
+                <input name="club_note" value="${it.club_note ?? ''}" maxlength="1000" placeholder="Evidence on an external platform? Add the link and access details" style="min-width:min(100%,380px)">
+                <button class="small secondary">Save note</button></form>`
+              : it.club_note ? html`<div class="small"><strong>Note for assessors:</strong> ${it.club_note}</div>` : '') : ''}
           </div>
           <div>${it.selected || !partial ? statusBadge(it.status, q.kind) : html`<span class="badge b-muted">Carried forward</span>`}</div>
         </div>`;
@@ -171,19 +177,19 @@ export default function clubRoutes() {
     if (!files.length) throw new Error('Choose at least one file (PDF, Office, image, CSV, text or video).');
     const q = await req.db(async (tx) => (await tx.query('select id, name, section from requirements where id = $1', [req.params.req])).rows[0]);
     if (!q) throw new Error('Unknown item');
-    const ids = await storeAndRecord(req, files, { section: sectionLabel(q.section), item: `${q.id} ${q.name}` }, (saved) => req.db(async (tx) => {
+    const ids = await storeAndRecord(req, files, { section: sectionLabel(q.section), item: `${codeOf(q.id)} ${q.name}` }, (saved) => req.db(async (tx) => {
       const out = [];
       for (const x of saved) out.push(await insertFile(tx, { reqId: req.params.req, ...x }, req.user.id, req.user.club_id));
       await tx.query(`update club_items set status = 'submitted' where club_id = $1 and req_id = $2`, [req.user.club_id, req.params.req]);
       return out;
     }, 'Club upload'));
     await copyToOneDrive(ids);
-    back(res, `/club/s/${await sectionOf(req, req.params.req)}#${req.params.req}`, `${files.length} file(s) submitted for ${req.params.req}.`);
+    back(res, `/club/s/${await sectionOf(req, req.params.req)}#${req.params.req}`, `${files.length} file(s) submitted for ${codeOf(req.params.req)}.`);
   });
 
   r.post('/item/:req/resubmit', async (req, res) => {
     await req.db((tx) => tx.query(`update club_items set status = 'submitted' where club_id = $1 and req_id = $2`, [req.user.club_id, req.params.req]), 'Club resubmission');
-    back(res, `/club/s/${await sectionOf(req, req.params.req)}`, `${req.params.req} resubmitted.`);
+    back(res, `/club/s/${await sectionOf(req, req.params.req)}`, `${codeOf(req.params.req)} resubmitted.`);
   });
 
   r.post('/item/:req/file/:fid/delete', async (req, res) => {
@@ -199,6 +205,13 @@ export default function clubRoutes() {
     back(res, `/club/s/${await sectionOf(req, req.params.req)}`, 'File removed.');
   });
 
+  // External evidence (e.g. a video platform): a link plus access details assessors need.
+  r.post('/item/:req/note', async (req, res) => {
+    await req.db((tx) => tx.query('update club_items set club_note = $3 where club_id = $1 and req_id = $2',
+      [req.user.club_id, req.params.req, String(req.body.club_note ?? '').trim().slice(0, 1000) || null]), 'Club evidence note');
+    back(res, `/club/s/${await sectionOf(req, req.params.req)}#${req.params.req}`, 'Note saved.');
+  });
+
   r.post('/item/:req/select', async (req, res) => {
     await req.db((tx) => tx.query('update club_items set selected = $3 where club_id = $1 and req_id = $2',
       [req.user.club_id, req.params.req, req.body.selected === '1']), 'Planning item selection');
@@ -211,16 +224,19 @@ export default function clubRoutes() {
     const x = await req.db(async (tx) => ({ staff: await getStaff(tx, req.user.club_id), files: await getFiles(tx, req.user.club_id) }));
     const phase = d.phases.find((p) => p.id === 'staff');
     const open = canUpload(phase, d.ext.find((e) => e.phase === 'staff'), null);
+    const positions = staffPositions(d.club.tier);
+    const teams = staffTeams(d.club.tier);
+    const hasSS = Boolean(ssRole(d.club.tier));
     const editing = Number(req.query.edit) || null;
     const dateVal = (v) => (v ? new Date(v).toISOString().slice(0, 10) : '');
     const form = (s = {}) => html`
       <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
         <label>Person<br><input name="person" required value="${s.person ?? ''}"></label>
-        <label>Role<br><select name="position" required>${STAFF_POSITIONS.map((p) => html`<option ${s.position === p ? 'selected' : ''}>${p}</option>`)}</select></label>
-        <label>Team<br><select name="team">${STAFF_TEAMS.map((t) => html`<option value="${t}" ${s.team === t ? 'selected' : ''}>${t || '(none)'}</option>`)}</select></label>
+        <label>Role<br><select name="position" required>${positions.map((p) => html`<option ${s.position === p ? 'selected' : ''}>${p}</option>`)}</select></label>
+        <label>Team<br><select name="team">${teams.map((t) => html`<option value="${t}" ${s.team === t ? 'selected' : ''}>${t || '(none)'}</option>`)}</select></label>
         <label>Current highest qualification (coaching roles)<br><select name="qualification"><option value=""></option>
           ${QUALIFICATION_GROUPS.map(([g, qs]) => html`<optgroup label="${g}">${qs.map((q) => html`<option ${s.qualification === q ? 'selected' : ''}>${q}</option>`)}</optgroup>`)}</select></label>
-        <label>Sports science / medicine qualification<br><input name="ss_qualification" value="${s.position === SS_ROLE ? s.qualification ?? '' : ''}" placeholder="Only for Head of Sports Science and Medicine, e.g. Bachelor of Exercise Science"></label>
+        ${hasSS ? html`<label>Sports science / medicine qualification<br><input name="ss_qualification" value="${s.position === SS_ROLE ? s.qualification ?? '' : ''}" placeholder="Only for Head of Sports Science and Medicine, e.g. Bachelor of Exercise Science"></label>` : ''}
         <label>Years holding this qualification<br><select name="qual_years"><option value=""></option>${QUAL_YEARS.map((y) => html`<option ${s.qual_years === y ? 'selected' : ''}>${y}</option>`)}</select></label>
         <label>Qualification expiry<br><input type="date" name="qual_expiry" value="${dateVal(s.qual_expiry)}"></label>
         <label>Gender<br><select name="gender"><option value=""></option>${['F', 'M', 'X'].map((g) => html`<option ${s.gender === g ? 'selected' : ''}>${g}</option>`)}</select></label>
@@ -357,7 +373,11 @@ export function resultsView(result, club, { preview = false } = {}) {
   const confirmed = Boolean(result.confirmed_at);
   const status = preview ? 'Admin preview' : confirmed ? 'Confirmed rating' : 'Preliminary rating (to be confirmed)';
   const sections = ORDER.filter((s) => det.bySection?.[s]);
-  const review = framework.review ?? {};
+  const fw = frameworkFor(club.tier);
+  const review = fw.review ?? {};
+  // Club Program Value Index (2027 Info Pack): registration fee relative to the assessment score.
+  const fee = club.registration_fee === null || club.registration_fee === undefined ? null : Number(club.registration_fee);
+  const valueIndex = fee !== null && Number(result.pct) > 0 ? fee / Number(result.pct) : null;
   return html`
     ${preview ? html`<div class="warnbox noprint">Admin preview. The club cannot see this until results are released.</div>` : ''}
     <div class="card result-head">
@@ -365,11 +385,12 @@ export function resultsView(result, club, { preview = false } = {}) {
       <div>
         <span class="badge ${confirmed ? 'b-approved' : 'b-warn'}">${status}</span>
         <h1 style="margin-top:6px">${club.name}</h1>
-        <p class="sub" style="margin:0">${framework.name}</p>
+        <p class="sub" style="margin:0">${fw.name}</p>
         <div class="row" style="margin-top:12px;gap:32px">
           <div><div class="muted small">${confirmed ? 'Score' : 'Preliminary score'}</div><div class="stat">${fmtNum(result.total)} <span class="muted small">/ ${fmtNum(result.max_total)}</span></div></div>
           <div><div class="muted small">Score percentage</div><div class="stat">${Math.round(Number(result.pct))}%</div></div>
           <div><div class="muted small">${confirmed ? 'Rating' : 'Preliminary rating'}</div><div class="stat">${result.rating}</div></div>
+          ${valueIndex !== null ? html`<div title="Registration fee of $${fmtNum(fee)} divided by the score percentage. Lower means more program per dollar."><div class="muted small">Program Value Index</div><div class="stat">${valueIndex.toFixed(1)}</div></div>` : ''}
         </div>
       </div>
       <span class="spacer"></span>
@@ -400,7 +421,7 @@ export function resultsView(result, club, { preview = false } = {}) {
         <div class="tablewrap"><table class="report">
           ${areas.map((a) => html`
             <tr class="area-head"><th colspan="2">${a.name}</th><th class="num">Club score</th><th class="num">Weighting</th><th class="num">Points</th></tr>
-            ${a.lines.map((l) => html`<tr><td class="code-cell">${l.id}</td><td>${l.name}${l.source === 'carried forward' ? html` <span class="badge b-muted">carried forward</span>` : ''}
+            ${a.lines.map((l) => html`<tr><td class="code-cell">${codeOf(l.id)}</td><td>${l.name}${l.source === 'carried forward' ? html` <span class="badge b-muted">carried forward</span>` : ''}
               ${l.source === 'rolling average' ? html` <span class="badge b-muted">2-year average</span><div class="small muted">This year ${fmtNum(l.current)}, last year ${fmtNum(l.prior)}</div>` : ''}
               ${l.reviewedFrom !== null && l.reviewedFrom !== undefined ? html` <span class="badge b-submitted">Changed after review (${l.current - l.reviewedFrom > 0 ? '+' : ''}${fmtNum(l.current - l.reviewedFrom)})</span>` : ''}</td>
               <td class="num">${fmtNum(l.score)}</td><td class="num">${l.weight}</td><td class="num">${fmtNum(l.points)}</td></tr>`)}
@@ -418,7 +439,7 @@ export function resultsView(result, club, { preview = false } = {}) {
         ${[['Top 5 strengths', det.strengths], ['Top 5 areas to improve', det.improve]].map(([title, rows]) => html`<div>
           <h2>${title}</h2><div class="tablewrap"><table>
           <tr><th>Area</th><th>Line item</th><th class="num">Score</th><th class="num">Weighting</th><th class="num">Points</th></tr>
-          ${(rows ?? []).map((l) => html`<tr><td class="small">${l.grp}</td><td>${l.id} ${l.name}</td><td class="num">${fmtNum(l.score)} / ${l.max_score}</td><td class="num">${l.weight}</td><td class="num">${fmtNum(l.points)}</td></tr>`)}
+          ${(rows ?? []).map((l) => html`<tr><td class="small">${l.grp}</td><td>${codeOf(l.id)} ${l.name}</td><td class="num">${fmtNum(l.score)} / ${l.max_score}</td><td class="num">${l.weight}</td><td class="num">${fmtNum(l.points)}</td></tr>`)}
           ${(rows ?? []).length ? '' : html`<tr><td colspan="5" class="muted">None.</td></tr>`}
           </table></div></div>`)}
       </div>
@@ -428,20 +449,20 @@ export function resultsView(result, club, { preview = false } = {}) {
       <h2>Non-negotiables</h2>
       <div class="tablewrap"><table>
         <tr><th>Ref</th><th>Compliance standard</th><th>Yes / No</th></tr>
-        ${(det.compliance ?? det.nn ?? []).map((n) => html`<tr><td>${n.id}</td><td>${n.name}</td><td>${n.met ? html`<span class="badge b-approved">Yes</span>` : html`<span class="badge b-bad">No</span>`}</td></tr>`)}
+        ${(det.compliance ?? det.nn ?? []).map((n) => html`<tr><td>${codeOf(n.id)}</td><td>${n.name}</td><td>${n.met ? html`<span class="badge b-approved">Yes</span>` : html`<span class="badge b-bad">No</span>`}</td></tr>`)}
       </table></div>
       ${(det.thresholds ?? []).length ? html`<h3>Shield threshold standards</h3><div class="tablewrap"><table>
         <tr><th>Ref</th><th>Standard</th><th>Outcome</th></tr>
-        ${det.thresholds.map((t) => html`<tr><td>${t.id}</td><td>${t.name}</td><td><span class="badge ${t.code === null ? 'b-muted' : t.code <= 0.5 ? 'b-bad' : 'b-approved'}">${t.label}</span>
+        ${det.thresholds.map((t) => html`<tr><td>${codeOf(t.id)}</td><td>${t.name}</td><td><span class="badge ${t.code === null ? 'b-muted' : t.code <= 0.5 ? 'b-bad' : 'b-approved'}">${t.label}</span>
           ${t.code === 0.5 && t.prior === 0.5 ? html` <span class="small muted">(also on notice last year)</span>` : ''}</td></tr>`)}
       </table></div>
-      <p class="small muted">${framework.thresholdRule?.description ?? ''}</p>` : ''}
+      <p class="small muted">${fw.thresholdRule?.description ?? ''}</p>` : ''}
       ${comments.nn ? html`<div class="lead-comment">${comments.nn}</div>` : ''}
     </section>
 
     ${confirmed ? '' : html`<section class="report-section"><h2>Next steps</h2><div class="card"><ul>
       <li>You can request a review within ${review.days ?? 8} days if you believe evidence uploaded before the deadline was overlooked. Reviews based only on arguments for more points are not considered.</li>
-      <li>Maximum items per review: ${review.maxItems ? `${review.maxItems.staff} staff qualifications, ${review.maxItems.planning} planning (${review.maxItems.planningPartial} for partial planning assessments), ${review.maxItems.delivery} delivery and ${review.maxItems.outcomes} outcomes` : 'see the information pack'}.</li>
+      <li>Maximum items per review: ${review.maxItems ? `${review.maxItems.staff} staff qualifications, ${review.maxItems.planning} planning${review.maxItems.planningPartial ? ` (${review.maxItems.planningPartial} for partial planning assessments)` : ''}, ${review.maxItems.delivery} delivery and ${review.maxItems.outcomes} outcomes` : 'see the information pack'}.</li>
       <li>If no review is requested, the rating becomes confirmed when the review period ends. No rating is confirmed while non-negotiable documents are missing.</li>
       <li>Once confirmed, FQ provides your Club Shield. It is the only part of the assessment that may be shared publicly; this report is confidential.</li>
     </ul></div></section>`}`;

@@ -1,0 +1,1217 @@
+{
+ "id": "fq-tier2-2027",
+ "name": "FQ Club Development & Assessment 2027 (Tier 2)",
+ "tier": 2,
+ "notes": [
+  "Line items, scales and weightings: FQ Info Pack 2027 Appendix 8 (Tier 2 rubric descriptors) and Appendix 9.",
+  "Where Appendix 8 and Appendix 9 differ, Appendix 8 is used: P10 and D1 weighting 4 (Appendix 9 shows 6); Technical Staff maximum 300 (Appendix 9 shows 282).",
+  "Tick criteria and O1-O7 value bands are shared with Tier 1 and are placeholders until FQ confirms them.",
+  "Tier 2 clubs are assessed in full every year (no partial planning or rolling average) and have no shield threshold standards (NN7-NN9).",
+  "Development Committed is awarded at 55% of the applicable maximum (Info Pack pages 23 and 31)."
+ ],
+ "scoring": {
+  "partialValue": 0.5,
+  "method": "proportional",
+  "decimals": 1
+ },
+ "thresholds": [
+  {
+   "rating": "Development Committed",
+   "min": 55
+  }
+ ],
+ "belowRating": "Below Development Committed",
+ "phases": [
+  {
+   "id": "planning",
+   "label": "Planning"
+  },
+  {
+   "id": "staff",
+   "label": "Staff Qualifications"
+  },
+  {
+   "id": "delivery",
+   "label": "Delivery"
+  },
+  {
+   "id": "outcomes",
+   "label": "Outcomes"
+  },
+  {
+   "id": "nn",
+   "label": "Non-negotiables"
+  }
+ ],
+ "partialPlanning": null,
+ "items": [
+  {
+   "id": "T01",
+   "section": "staff",
+   "group": "Technical Staff Qualification",
+   "name": "Technical Director",
+   "kind": "staff",
+   "maxScore": 3,
+   "weight": 10,
+   "evidence": "Technical Staff Qualification template",
+   "guidance": "Technical Director details and current qualification certificate.",
+   "descriptor": "The following information is mandatory for each technical position:1. Full name2. Gender3. FA number4. Email address\n\n5. Current valid highest qualification (if UEFA licence it must be AFC recognised via FA) *6. Number of years in the current qualification7. Expiry date of the licence (dd/mm/yyyy)8. Blue Card number9. Blue Card expiry date\n\n10. Coach Retained Y/N\n\n11. Years at the Club\n\n12. Employment Type (Part time\n\nFull time /Casual) - for technical lead only\n\n13. Additional Comment (i.e. Playing and coaching experience, etc.)\n\n14. Other Relevant Qualification (i.e. teaching)\n\n#1 Female Technical Lead – In line with the Football Australia and FQ strategic target of achieving 50/50 gender parity clubs are encouraged to create and fill a position of responsibility to be known as the Female Technical Lead. A Female Technical Lead is a female (coach), experienced or inexperienced, who has been identified by the club as someone with the potential to develop into a technical leadership role in the medium to long term.\n\n#2 Head of Sports Science and Medicine:- Formal non-tertiary Qualifications (Level 1/2/3 Strength and Conditioning or Sports Science Certificate, experience as a personal trainer)- Formal Tertiary Qualifications - Sports Science\n\nMedicine bachelor’s degree with relevant additional Post Graduation Courses- S&C Qualification acquired, experience or currently studying Bachelor degree.\n\n* An average score will be applied to age groups where there are boys and girls academy team, or multiple teams within the same age group.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "T02",
+   "section": "staff",
+   "group": "Technical Staff Qualification",
+   "name": "Head of Junior Academy",
+   "kind": "staff",
+   "maxScore": 3,
+   "weight": 10,
+   "evidence": "Technical Staff Qualification template",
+   "guidance": "Head of Junior Academy: details and current qualification certificate.",
+   "descriptor": "The following information is mandatory for each technical position:1. Full name2. Gender3. FA number4. Email address\n\n5. Current valid highest qualification (if UEFA licence it must be AFC recognised via FA) *6. Number of years in the current qualification7. Expiry date of the licence (dd/mm/yyyy)8. Blue Card number9. Blue Card expiry date\n\n10. Coach Retained Y/N\n\n11. Years at the Club\n\n12. Employment Type (Part time\n\nFull time /Casual) - for technical lead only\n\n13. Additional Comment (i.e. Playing and coaching experience, etc.)\n\n14. Other Relevant Qualification (i.e. teaching)\n\n#1 Female Technical Lead – In line with the Football Australia and FQ strategic target of achieving 50/50 gender parity clubs are encouraged to create and fill a position of responsibility to be known as the Female Technical Lead. A Female Technical Lead is a female (coach), experienced or inexperienced, who has been identified by the club as someone with the potential to develop into a technical leadership role in the medium to long term.\n\n#2 Head of Sports Science and Medicine:- Formal non-tertiary Qualifications (Level 1/2/3 Strength and Conditioning or Sports Science Certificate, experience as a personal trainer)- Formal Tertiary Qualifications - Sports Science\n\nMedicine bachelor’s degree with relevant additional Post Graduation Courses- S&C Qualification acquired, experience or currently studying Bachelor degree.\n\n* An average score will be applied to age groups where there are boys and girls academy team, or multiple teams within the same age group.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "T03",
+   "section": "staff",
+   "group": "Technical Staff Qualification",
+   "name": "Academy Goalkeeper Coach",
+   "kind": "staff",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Technical Staff Qualification template",
+   "guidance": "Academy Goalkeeper Coach: details and current qualification certificate.",
+   "descriptor": "The following information is mandatory for each technical position:1. Full name2. Gender3. FA number4. Email address\n\n5. Current valid highest qualification (if UEFA licence it must be AFC recognised via FA) *6. Number of years in the current qualification7. Expiry date of the licence (dd/mm/yyyy)8. Blue Card number9. Blue Card expiry date\n\n10. Coach Retained Y/N\n\n11. Years at the Club\n\n12. Employment Type (Part time\n\nFull time /Casual) - for technical lead only\n\n13. Additional Comment (i.e. Playing and coaching experience, etc.)\n\n14. Other Relevant Qualification (i.e. teaching)\n\n#1 Female Technical Lead – In line with the Football Australia and FQ strategic target of achieving 50/50 gender parity clubs are encouraged to create and fill a position of responsibility to be known as the Female Technical Lead. A Female Technical Lead is a female (coach), experienced or inexperienced, who has been identified by the club as someone with the potential to develop into a technical leadership role in the medium to long term.\n\n#2 Head of Sports Science and Medicine:- Formal non-tertiary Qualifications (Level 1/2/3 Strength and Conditioning or Sports Science Certificate, experience as a personal trainer)- Formal Tertiary Qualifications - Sports Science\n\nMedicine bachelor’s degree with relevant additional Post Graduation Courses- S&C Qualification acquired, experience or currently studying Bachelor degree.\n\n* An average score will be applied to age groups where there are boys and girls academy team, or multiple teams within the same age group.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "T04",
+   "section": "staff",
+   "group": "Technical Staff Qualification",
+   "name": "Female Technical Lead",
+   "kind": "staff",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Technical Staff Qualification template",
+   "guidance": "Female Technical Lead: details and current qualification certificate.",
+   "descriptor": "The following information is mandatory for each technical position:1. Full name2. Gender3. FA number4. Email address\n\n5. Current valid highest qualification (if UEFA licence it must be AFC recognised via FA) *6. Number of years in the current qualification7. Expiry date of the licence (dd/mm/yyyy)8. Blue Card number9. Blue Card expiry date\n\n10. Coach Retained Y/N\n\n11. Years at the Club\n\n12. Employment Type (Part time\n\nFull time /Casual) - for technical lead only\n\n13. Additional Comment (i.e. Playing and coaching experience, etc.)\n\n14. Other Relevant Qualification (i.e. teaching)\n\n#1 Female Technical Lead – In line with the Football Australia and FQ strategic target of achieving 50/50 gender parity clubs are encouraged to create and fill a position of responsibility to be known as the Female Technical Lead. A Female Technical Lead is a female (coach), experienced or inexperienced, who has been identified by the club as someone with the potential to develop into a technical leadership role in the medium to long term.\n\n#2 Head of Sports Science and Medicine:- Formal non-tertiary Qualifications (Level 1/2/3 Strength and Conditioning or Sports Science Certificate, experience as a personal trainer)- Formal Tertiary Qualifications - Sports Science\n\nMedicine bachelor’s degree with relevant additional Post Graduation Courses- S&C Qualification acquired, experience or currently studying Bachelor degree.\n\n* An average score will be applied to age groups where there are boys and girls academy team, or multiple teams within the same age group.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "T05",
+   "section": "staff",
+   "group": "Technical Staff Qualification",
+   "name": "u18 Boys Coach and u18 Girls Coach",
+   "kind": "staff",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Technical Staff Qualification template",
+   "guidance": "u18 Boys Coach and u18 Girls Coach: details and current qualification certificate.",
+   "descriptor": "The following information is mandatory for each technical position:1. Full name2. Gender3. FA number4. Email address\n\n5. Current valid highest qualification (if UEFA licence it must be AFC recognised via FA) *6. Number of years in the current qualification7. Expiry date of the licence (dd/mm/yyyy)8. Blue Card number9. Blue Card expiry date\n\n10. Coach Retained Y/N\n\n11. Years at the Club\n\n12. Employment Type (Part time\n\nFull time /Casual) - for technical lead only\n\n13. Additional Comment (i.e. Playing and coaching experience, etc.)\n\n14. Other Relevant Qualification (i.e. teaching)\n\n#1 Female Technical Lead – In line with the Football Australia and FQ strategic target of achieving 50/50 gender parity clubs are encouraged to create and fill a position of responsibility to be known as the Female Technical Lead. A Female Technical Lead is a female (coach), experienced or inexperienced, who has been identified by the club as someone with the potential to develop into a technical leadership role in the medium to long term.\n\n#2 Head of Sports Science and Medicine:- Formal non-tertiary Qualifications (Level 1/2/3 Strength and Conditioning or Sports Science Certificate, experience as a personal trainer)- Formal Tertiary Qualifications - Sports Science\n\nMedicine bachelor’s degree with relevant additional Post Graduation Courses- S&C Qualification acquired, experience or currently studying Bachelor degree.\n\n* An average score will be applied to age groups where there are boys and girls academy team, or multiple teams within the same age group.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "T06",
+   "section": "staff",
+   "group": "Technical Staff Qualification",
+   "name": "u16 Boys Coach and u16 Girls Coach",
+   "kind": "staff",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Technical Staff Qualification template",
+   "guidance": "u16 Boys Coach and u16 Girls Coach: details and current qualification certificate.",
+   "descriptor": "The following information is mandatory for each technical position:1. Full name2. Gender3. FA number4. Email address\n\n5. Current valid highest qualification (if UEFA licence it must be AFC recognised via FA) *6. Number of years in the current qualification7. Expiry date of the licence (dd/mm/yyyy)8. Blue Card number9. Blue Card expiry date\n\n10. Coach Retained Y/N\n\n11. Years at the Club\n\n12. Employment Type (Part time\n\nFull time /Casual) - for technical lead only\n\n13. Additional Comment (i.e. Playing and coaching experience, etc.)\n\n14. Other Relevant Qualification (i.e. teaching)\n\n#1 Female Technical Lead – In line with the Football Australia and FQ strategic target of achieving 50/50 gender parity clubs are encouraged to create and fill a position of responsibility to be known as the Female Technical Lead. A Female Technical Lead is a female (coach), experienced or inexperienced, who has been identified by the club as someone with the potential to develop into a technical leadership role in the medium to long term.\n\n#2 Head of Sports Science and Medicine:- Formal non-tertiary Qualifications (Level 1/2/3 Strength and Conditioning or Sports Science Certificate, experience as a personal trainer)- Formal Tertiary Qualifications - Sports Science\n\nMedicine bachelor’s degree with relevant additional Post Graduation Courses- S&C Qualification acquired, experience or currently studying Bachelor degree.\n\n* An average score will be applied to age groups where there are boys and girls academy team, or multiple teams within the same age group.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "T07",
+   "section": "staff",
+   "group": "Technical Staff Qualification",
+   "name": "u15 Boys Coach and u15 Girls Coach",
+   "kind": "staff",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Technical Staff Qualification template",
+   "guidance": "u15 Boys Coach and u15 Girls Coach: details and current qualification certificate.",
+   "descriptor": "The following information is mandatory for each technical position:1. Full name2. Gender3. FA number4. Email address\n\n5. Current valid highest qualification (if UEFA licence it must be AFC recognised via FA) *6. Number of years in the current qualification7. Expiry date of the licence (dd/mm/yyyy)8. Blue Card number9. Blue Card expiry date\n\n10. Coach Retained Y/N\n\n11. Years at the Club\n\n12. Employment Type (Part time\n\nFull time /Casual) - for technical lead only\n\n13. Additional Comment (i.e. Playing and coaching experience, etc.)\n\n14. Other Relevant Qualification (i.e. teaching)\n\n#1 Female Technical Lead – In line with the Football Australia and FQ strategic target of achieving 50/50 gender parity clubs are encouraged to create and fill a position of responsibility to be known as the Female Technical Lead. A Female Technical Lead is a female (coach), experienced or inexperienced, who has been identified by the club as someone with the potential to develop into a technical leadership role in the medium to long term.\n\n#2 Head of Sports Science and Medicine:- Formal non-tertiary Qualifications (Level 1/2/3 Strength and Conditioning or Sports Science Certificate, experience as a personal trainer)- Formal Tertiary Qualifications - Sports Science\n\nMedicine bachelor’s degree with relevant additional Post Graduation Courses- S&C Qualification acquired, experience or currently studying Bachelor degree.\n\n* An average score will be applied to age groups where there are boys and girls academy team, or multiple teams within the same age group.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "T08",
+   "section": "staff",
+   "group": "Technical Staff Qualification",
+   "name": "u14 Boys Coach and u14 Girls Coach",
+   "kind": "staff",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Technical Staff Qualification template",
+   "guidance": "u14 Boys Coach and u14 Girls Coach: details and current qualification certificate.",
+   "descriptor": "The following information is mandatory for each technical position:1. Full name2. Gender3. FA number4. Email address\n\n5. Current valid highest qualification (if UEFA licence it must be AFC recognised via FA) *6. Number of years in the current qualification7. Expiry date of the licence (dd/mm/yyyy)8. Blue Card number9. Blue Card expiry date\n\n10. Coach Retained Y/N\n\n11. Years at the Club\n\n12. Employment Type (Part time\n\nFull time /Casual) - for technical lead only\n\n13. Additional Comment (i.e. Playing and coaching experience, etc.)\n\n14. Other Relevant Qualification (i.e. teaching)\n\n#1 Female Technical Lead – In line with the Football Australia and FQ strategic target of achieving 50/50 gender parity clubs are encouraged to create and fill a position of responsibility to be known as the Female Technical Lead. A Female Technical Lead is a female (coach), experienced or inexperienced, who has been identified by the club as someone with the potential to develop into a technical leadership role in the medium to long term.\n\n#2 Head of Sports Science and Medicine:- Formal non-tertiary Qualifications (Level 1/2/3 Strength and Conditioning or Sports Science Certificate, experience as a personal trainer)- Formal Tertiary Qualifications - Sports Science\n\nMedicine bachelor’s degree with relevant additional Post Graduation Courses- S&C Qualification acquired, experience or currently studying Bachelor degree.\n\n* An average score will be applied to age groups where there are boys and girls academy team, or multiple teams within the same age group.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "T09",
+   "section": "staff",
+   "group": "Technical Staff Qualification",
+   "name": "u13 Boys Coach and u13 Girls Coach",
+   "kind": "staff",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Technical Staff Qualification template",
+   "guidance": "u13 Boys Coach and u13 Girls Coach: details and current qualification certificate.",
+   "descriptor": "The following information is mandatory for each technical position:1. Full name2. Gender3. FA number4. Email address\n\n5. Current valid highest qualification (if UEFA licence it must be AFC recognised via FA) *6. Number of years in the current qualification7. Expiry date of the licence (dd/mm/yyyy)8. Blue Card number9. Blue Card expiry date\n\n10. Coach Retained Y/N\n\n11. Years at the Club\n\n12. Employment Type (Part time\n\nFull time /Casual) - for technical lead only\n\n13. Additional Comment (i.e. Playing and coaching experience, etc.)\n\n14. Other Relevant Qualification (i.e. teaching)\n\n#1 Female Technical Lead – In line with the Football Australia and FQ strategic target of achieving 50/50 gender parity clubs are encouraged to create and fill a position of responsibility to be known as the Female Technical Lead. A Female Technical Lead is a female (coach), experienced or inexperienced, who has been identified by the club as someone with the potential to develop into a technical leadership role in the medium to long term.\n\n#2 Head of Sports Science and Medicine:- Formal non-tertiary Qualifications (Level 1/2/3 Strength and Conditioning or Sports Science Certificate, experience as a personal trainer)- Formal Tertiary Qualifications - Sports Science\n\nMedicine bachelor’s degree with relevant additional Post Graduation Courses- S&C Qualification acquired, experience or currently studying Bachelor degree.\n\n* An average score will be applied to age groups where there are boys and girls academy team, or multiple teams within the same age group.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "T10",
+   "section": "staff",
+   "group": "Technical Staff Qualification",
+   "name": "u12 Boys Coach and u12 Girls Coach",
+   "kind": "staff",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Technical Staff Qualification template",
+   "guidance": "u12 Boys Coach and u12 Girls Coach: details and current qualification certificate.",
+   "descriptor": "The following information is mandatory for each technical position:1. Full name2. Gender3. FA number4. Email address\n\n5. Current valid highest qualification (if UEFA licence it must be AFC recognised via FA) *6. Number of years in the current qualification7. Expiry date of the licence (dd/mm/yyyy)8. Blue Card number9. Blue Card expiry date\n\n10. Coach Retained Y/N\n\n11. Years at the Club\n\n12. Employment Type (Part time\n\nFull time /Casual) - for technical lead only\n\n13. Additional Comment (i.e. Playing and coaching experience, etc.)\n\n14. Other Relevant Qualification (i.e. teaching)\n\n#1 Female Technical Lead – In line with the Football Australia and FQ strategic target of achieving 50/50 gender parity clubs are encouraged to create and fill a position of responsibility to be known as the Female Technical Lead. A Female Technical Lead is a female (coach), experienced or inexperienced, who has been identified by the club as someone with the potential to develop into a technical leadership role in the medium to long term.\n\n#2 Head of Sports Science and Medicine:- Formal non-tertiary Qualifications (Level 1/2/3 Strength and Conditioning or Sports Science Certificate, experience as a personal trainer)- Formal Tertiary Qualifications - Sports Science\n\nMedicine bachelor’s degree with relevant additional Post Graduation Courses- S&C Qualification acquired, experience or currently studying Bachelor degree.\n\n* An average score will be applied to age groups where there are boys and girls academy team, or multiple teams within the same age group.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "T11",
+   "section": "staff",
+   "group": "Technical Staff Qualification",
+   "name": "u11 Boys Coach and u11 Girls Coach",
+   "kind": "staff",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Technical Staff Qualification template",
+   "guidance": "u11 Boys Coach and u11 Girls Coach: details and current qualification certificate.",
+   "descriptor": "The following information is mandatory for each technical position:1. Full name2. Gender3. FA number4. Email address\n\n5. Current valid highest qualification (if UEFA licence it must be AFC recognised via FA) *6. Number of years in the current qualification7. Expiry date of the licence (dd/mm/yyyy)8. Blue Card number9. Blue Card expiry date\n\n10. Coach Retained Y/N\n\n11. Years at the Club\n\n12. Employment Type (Part time\n\nFull time /Casual) - for technical lead only\n\n13. Additional Comment (i.e. Playing and coaching experience, etc.)\n\n14. Other Relevant Qualification (i.e. teaching)\n\n#1 Female Technical Lead – In line with the Football Australia and FQ strategic target of achieving 50/50 gender parity clubs are encouraged to create and fill a position of responsibility to be known as the Female Technical Lead. A Female Technical Lead is a female (coach), experienced or inexperienced, who has been identified by the club as someone with the potential to develop into a technical leadership role in the medium to long term.\n\n#2 Head of Sports Science and Medicine:- Formal non-tertiary Qualifications (Level 1/2/3 Strength and Conditioning or Sports Science Certificate, experience as a personal trainer)- Formal Tertiary Qualifications - Sports Science\n\nMedicine bachelor’s degree with relevant additional Post Graduation Courses- S&C Qualification acquired, experience or currently studying Bachelor degree.\n\n* An average score will be applied to age groups where there are boys and girls academy team, or multiple teams within the same age group.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "T12",
+   "section": "staff",
+   "group": "Technical Staff Qualification",
+   "name": "u10 Boys Coach and u10 Girls Coach",
+   "kind": "staff",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Technical Staff Qualification template",
+   "guidance": "u10 Boys Coach and u10 Girls Coach: details and current qualification certificate.",
+   "descriptor": "The following information is mandatory for each technical position:1. Full name2. Gender3. FA number4. Email address\n\n5. Current valid highest qualification (if UEFA licence it must be AFC recognised via FA) *6. Number of years in the current qualification7. Expiry date of the licence (dd/mm/yyyy)8. Blue Card number9. Blue Card expiry date\n\n10. Coach Retained Y/N\n\n11. Years at the Club\n\n12. Employment Type (Part time\n\nFull time /Casual) - for technical lead only\n\n13. Additional Comment (i.e. Playing and coaching experience, etc.)\n\n14. Other Relevant Qualification (i.e. teaching)\n\n#1 Female Technical Lead – In line with the Football Australia and FQ strategic target of achieving 50/50 gender parity clubs are encouraged to create and fill a position of responsibility to be known as the Female Technical Lead. A Female Technical Lead is a female (coach), experienced or inexperienced, who has been identified by the club as someone with the potential to develop into a technical leadership role in the medium to long term.\n\n#2 Head of Sports Science and Medicine:- Formal non-tertiary Qualifications (Level 1/2/3 Strength and Conditioning or Sports Science Certificate, experience as a personal trainer)- Formal Tertiary Qualifications - Sports Science\n\nMedicine bachelor’s degree with relevant additional Post Graduation Courses- S&C Qualification acquired, experience or currently studying Bachelor degree.\n\n* An average score will be applied to age groups where there are boys and girls academy team, or multiple teams within the same age group.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "T13",
+   "section": "staff",
+   "group": "Technical Staff Qualification",
+   "name": "u9 Boys Coach",
+   "kind": "staff",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Technical Staff Qualification template",
+   "guidance": "u9 Boys Coach: details and current qualification certificate.",
+   "descriptor": "The following information is mandatory for each technical position:1. Full name2. Gender3. FA number4. Email address\n\n5. Current valid highest qualification (if UEFA licence it must be AFC recognised via FA) *6. Number of years in the current qualification7. Expiry date of the licence (dd/mm/yyyy)8. Blue Card number9. Blue Card expiry date\n\n10. Coach Retained Y/N\n\n11. Years at the Club\n\n12. Employment Type (Part time\n\nFull time /Casual) - for technical lead only\n\n13. Additional Comment (i.e. Playing and coaching experience, etc.)\n\n14. Other Relevant Qualification (i.e. teaching)\n\n#1 Female Technical Lead – In line with the Football Australia and FQ strategic target of achieving 50/50 gender parity clubs are encouraged to create and fill a position of responsibility to be known as the Female Technical Lead. A Female Technical Lead is a female (coach), experienced or inexperienced, who has been identified by the club as someone with the potential to develop into a technical leadership role in the medium to long term.\n\n#2 Head of Sports Science and Medicine:- Formal non-tertiary Qualifications (Level 1/2/3 Strength and Conditioning or Sports Science Certificate, experience as a personal trainer)- Formal Tertiary Qualifications - Sports Science\n\nMedicine bachelor’s degree with relevant additional Post Graduation Courses- S&C Qualification acquired, experience or currently studying Bachelor degree.\n\n* An average score will be applied to age groups where there are boys and girls academy team, or multiple teams within the same age group.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "T14",
+   "section": "staff",
+   "group": "Technical Staff Qualification",
+   "name": "Coaches experience",
+   "kind": "staff",
+   "maxScore": 30,
+   "weight": 1,
+   "evidence": "Technical Staff Qualification template",
+   "guidance": "Coaching background and years in current qualification for each academy coach.",
+   "descriptor": "Clubs are required to list the coaching background, history, and number of years of the current valid qualifications for all academy coaches and academy goalkeeping coaches. This may also include relevant past experiences and/or significant relevant tertiary education. Coaches operating across multiple age groups will be scored per age group. Age groups where there are boys' and girls' coaches identified with an asterisk (i.e., u11 Boys coach and u11 Girls coach, u18 Boys coach and u18 Girls coach, etc.) will take an average score across the two programs. Technical Lead positions do not score in this area.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "T15",
+   "section": "staff",
+   "group": "Technical Staff Qualification",
+   "name": "Technical Leads (PT / FT)",
+   "kind": "staff",
+   "maxScore": 12,
+   "weight": 1,
+   "evidence": "Technical Staff Qualification template",
+   "guidance": "Employment type (full time, part time, casual) for each Technical Lead.",
+   "descriptor": "Technical Lead staff will also be scored based on whether they are Full Time or Part Time within the club's program. Clubs will be rewarded for employing a higher number of Full Time Technical Leads.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "P1",
+   "section": "planning",
+   "group": "Youth Development Plan",
+   "name": "Club Values, Mission, Vision and Philosophy",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Electronic Submission",
+   "guidance": "Your club values, mission, vision and philosophy document.",
+   "descriptor": "The club's values, mission, vision, and philosophy are clearly articulated, with a high level of detail and explanation regarding how they are implemented throughout the club.\n\nThe club’s values are clearly articulated and explained in detail, outlining their meaning and purpose. They are directly connected to the club’s player development processes and are supported through evidence in planning and delivery documentation. They align with the local football community and are reflected in the club's member’s behaviours.\n\nThe club's mission encompasses its role within the community and its service to members. It appropriately aligns its current service delivery with its place in the football ecosystem while demonstrating potential for future growth and development.\n\nThe club’s vision provides a clear pathway for future progress, supported by a multi-year plan that details technical, operational, and financial goals. The vision demonstrates strategic foresight, highlighting opportunities for innovation and adaptability to the evolving football landscape.\n\nThe club's philosophy appropriately represents its members, community, and historical background. It aims to promote a clear set of guiding principles and beliefs that will influence future behaviours. The philosophy should also include information that establishes a solid foundation to ensure that player development remains the primary focus (for the club and the wider academy). It encourages innovation, enabling goal setting and the creation of pathways to success.\n\nThe overall content of the values, mission, vision, and philosophy, from a technical perspective, reflects the growth of the game and the club, with departmental growth supported by a multidisciplinary approach.",
+   "type": "ticks",
+   "assessors": 2,
+   "criteria": [
+    "The club's values, mission, vision, and philosophy are clearly articulated, with a high level of detail and explanation regarding how they are implemented throughout...",
+    "The club’s values are clearly articulated and explained in detail, outlining their meaning and purpose.",
+    "They are directly connected to the club’s player development processes and are supported through evidence in planning and delivery documentation.",
+    "They align with the local football community and are reflected in the club's member’s behaviours.",
+    "The club's mission encompasses its role within the community and its service to members.",
+    "It appropriately aligns its current service delivery with its place in the football ecosystem while demonstrating potential for future growth and development."
+   ]
+  },
+  {
+   "id": "P2",
+   "section": "planning",
+   "group": "Youth Development Plan",
+   "name": "Player Development and Coaching Methodology Principles",
+   "kind": "document",
+   "maxScore": 4,
+   "weight": 8,
+   "evidence": "Electronic Submission",
+   "guidance": "Your player development and coaching methodology document, including age-specific content.",
+   "descriptor": "The P2 document, which provides the complete framework for player development at the club, should be logically structured, easy to navigate, and designed to be a practical day-to-day resource that guides coaching staff in the consistent delivery of the club's player development philosophy and methodology.\n\nThe club’s philosophy, methodology, and principles on how player development is implemented throughout the academy should be clearly articulated to ensure the best possible chance of achieving positive player development outcomes. This methodology should guide the complete implementation of program delivery and support the values, mission, vision, and philosophy of the club.\n\nThe methodology should prioritise individual player development, detailing how this will be achieved across all development phases of the academy. The club needs to outline its Long-Term Athlete Development (LTAD) framework, which should align with an evidence-based, holistic approach. This framework should account for individual differences while providing a common roadmap to success. The program’s goals should be appropriately matched to the players’ age and stage of learning and development, encompassing the physical, technical-tactical, psychological, and social aspects of player growth.\n\nThe club provides a detailed breakdown of its age-specific coaching content, outlining how each age, stage, and phase are catered for in alignment with long-term player development. Detailed coaching content and principles are clearly articulated for each age group and development phase to reflect the overall player development methodology. A breakdown of the session framework for each age and phase should be included within the age-specific guidelines to ensures alignment with the coaching content and principles.\n\nThe club is encouraged to articulates how they intend to link their unique methodology and philosophy with the 'Future Queensland Player' Framework, with detail around how they intend to develop these qualities particularly within the U9-U15 age groups.\n\nThe club’s coaching methodology should follow an evidence-based approach to teaching and learning, incorporating preferred coaching principles for the relevant ages and stages of delivery. This should include a variety of training and game day contexts. The coaching principles are clearly communicated, with specific guidance on how and when they should be implemented and delivered. The methodology should support a holistic approach to player development and be reinforced through coach education, model sessions, and regular consultation led by the Technical Director, technical staff, or industry experts. There should be clear evidence of coach buy-in and shared understanding across the club regarding the player development and coaching methodology.",
+   "type": "ticks",
+   "assessors": 2,
+   "criteria": [
+    "The P2 document, which provides the complete framework for player development at the club, should be logically structured, easy to navigate, and designed to be a...",
+    "The club’s philosophy, methodology, and principles on how player development is implemented throughout the academy should be clearly articulated to ensure the best...",
+    "This methodology should guide the complete implementation of program delivery and support the values, mission, vision, and philosophy of the club.",
+    "The methodology should prioritise individual player development, detailing how this will be achieved across all development phases of the academy.",
+    "The club needs to outline its Long-Term Athlete Development (LTAD) framework, which should align with an evidence-based, holistic approach.",
+    "This framework should account for individual differences while providing a common roadmap to success.",
+    "The program’s goals should be appropriately matched to the players’ age and stage of learning and development, encompassing the physical, technical-tactical,...",
+    "The club provides a detailed breakdown of its age-specific coaching content, outlining how each age, stage, and phase are catered for in alignment with long-term..."
+   ]
+  },
+  {
+   "id": "P6",
+   "section": "planning",
+   "group": "Training Planning (Cycles, Plans)",
+   "name": "Annual Season Plan and Training Schedule",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Electronic Submission",
+   "guidance": "Annual season plan and weekly training schedule for all academy teams.",
+   "descriptor": "An annual calendar is provided for all age groups, bringing together all key activities and creating synergies by keeping stakeholders on track with deadlines for each activity. The annual calendar spans a minimum of 40 weeks and outlines pre-season, physical testing, training cycles, match dates, inductions, player education workshops, player reviews, season debriefings, and other coordinated meetings with players, parents, and coaching staff across all age groups in their programs. This holistic approach ensures a connection between activities, with logical steps followed in a cyclical manner.\n\nThe club needs to demonstrate how it uses this document to plan wider activities and events across the club. Additionally, the club maintains a documented training schedule that outlines session times and locations for all teams, including specialist units, individual sessions, and goalkeeper training. The training times are structured to maximise staffing and the availability of the Technical Directors or Technical Leads, while also considering the availability of training fields.\n\nThe training system may include physical training (gym, strength and conditioning, movement competencies, etc.), meeting times or placeholders for video analysis, match reviews, and tactical, physical, psychological, or wellbeing education workshops. It is the club’s responsibility to ensure the schedule is updated weekly, as the execution of this plan can be observed during FQ club visits.",
+   "type": "ticks",
+   "assessors": 2,
+   "criteria": [
+    "An annual calendar is provided for all age groups, bringing together all key activities and creating synergies by keeping stakeholders on track with deadlines for...",
+    "The annual calendar spans a minimum of 40 weeks and outlines pre-season, physical testing, training cycles, match dates, inductions, player education workshops,...",
+    "This holistic approach ensures a connection between activities, with logical steps followed in a cyclical manner.",
+    "The club needs to demonstrate how it uses this document to plan wider activities and events across the club.",
+    "Additionally, the club maintains a documented training schedule that outlines session times and locations for all teams, including specialist units, individual...",
+    "The training times are structured to maximise staffing and the availability of the Technical Directors or Technical Leads, while also considering the availability of..."
+   ]
+  },
+  {
+   "id": "P7",
+   "section": "planning",
+   "group": "Training Planning (Cycles, Plans)",
+   "name": "Principles of Periodisation and Training Program Cycles",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Electronic Submission",
+   "guidance": "Your periodisation principles and training program cycles.",
+   "descriptor": "The club’s approach to periodisation aligns with recognised evidence-based practice, ensuring consistent cycle lengths and clear links to the club’s Youth Development Plan. It integrates tactical periodisation, football conditioning, and workload tracking to promote holistic player development across tactical, technical, physical, psychological, and social areas.\n\nTraining cycles are appropriately differentiated for each age and stage, with progressive loading applied to older age groups. A live, centralised library of training program cycles is maintained and accessible to all relevant technical staff.\n\nEach training cycle demonstrates clear links between training and match day objectives, with the plan regularly reviewed and updated to remain current and observable within the daily environment.\n\nThe delivery of these topics can be observed during FQ club visits or referenced in the Technical Director and Technical Lead’s evaluation of coaches, teams, or individual development progress.",
+   "type": "ticks",
+   "assessors": 2,
+   "criteria": [
+    "The club’s approach to periodisation aligns with recognised evidence-based practice, ensuring consistent cycle lengths and clear links to the club’s Youth Development...",
+    "It integrates tactical periodisation, football conditioning, and workload tracking to promote holistic player development across tactical, technical, physical,...",
+    "Training cycles are appropriately differentiated for each age and stage, with progressive loading applied to older age groups.",
+    "A live, centralised library of training program cycles is maintained and accessible to all relevant technical staff.",
+    "Each training cycle demonstrates clear links between training and match day objectives, with the plan regularly reviewed and updated to remain current and observable...",
+    "The delivery of these topics can be observed during FQ club visits or referenced in the Technical Director and Technical Lead’s evaluation of coaches, teams, or..."
+   ]
+  },
+  {
+   "id": "P9",
+   "section": "planning",
+   "group": "Talent Identification",
+   "name": "Talent ID Policy and Player Profiles",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 4,
+   "evidence": "Electronic Submission",
+   "guidance": "Talent identification policy and the player profiles you recruit against.",
+   "descriptor": "The club has a clearly defined Talent ID Policy that articulates how, when, and why newly identified players are recruited, or existing talents are retained or released. The Policy acknowledges its focus on long-term athlete development, which potentially results in consistently high retention rates and multi-year offers. A recruitment process is in place to identify and assess whether players are suitable for the club. This process details the roles and responsibilities of staff members and how they are utilised.\n\nThe club demonstrates how its policies and protocols for talent identification and progression best suit its environment. It demonstrates well-established connections and pathways within the community, including trusted sources such as schools, churches, clinics, and Memorandum of Understanding with local clubs and to the potential progression of players to FQ Development Programs. The network presented is integrated, and there is a planned approach to scouting players. Players may trial \"in-season\" with the approval of their current club and on an invitation-only basis.\n\nThe players' evaluation process is as objective as possible, with qualitative data collected and collated. Decisions are not based solely on a single coach’s opinion. Instead, a panel led by the Technical Director or Technical Lead spearheads the process, ensuring that Talent ID reflects the club’s player profiles.\n\nThe club strives to develop players in alignment with its vision and philosophy. Player profiles are specific to each developmental stage, with a focus on the competencies players should display and execute at each age and phase. These profiles may be used to assess players during the Talent ID process and as they transition through developmental stages. Player profiles include specific, position-related, or unit-based milestones. Ideally, there is a consistent link between Talent ID, player profiles, the playing style, and individual development at the club. Player profiles may also serve as a tool for internal assessments or reviews of the efficiency of the training process and policies.",
+   "type": "ticks",
+   "assessors": 2,
+   "criteria": [
+    "The club has a clearly defined Talent ID Policy that articulates how, when, and why newly identified players are recruited, or existing talents are retained or released.",
+    "The Policy acknowledges its focus on long-term athlete development, which potentially results in consistently high retention rates and multi-year offers.",
+    "A recruitment process is in place to identify and assess whether players are suitable for the club.",
+    "This process details the roles and responsibilities of staff members and how they are utilised.",
+    "The club demonstrates how its policies and protocols for talent identification and progression best suit its environment.",
+    "It demonstrates well-established connections and pathways within the community, including trusted sources such as schools, churches, clinics, and Memorandum of..."
+   ]
+  },
+  {
+   "id": "P10",
+   "section": "planning",
+   "group": "Player Services and Support",
+   "name": "Player Parent Induction Process",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 4,
+   "evidence": "Electronic Submission",
+   "guidance": "Player and parent induction materials and process.",
+   "descriptor": "The Player/ Parent Induction process is thorough and details all the required content that will be essential for the season including operational, technical, medical, child protection and complaint resolution procedures. The induction covers all age groups between u9 to u18 and may be delivered separately for different age groups. Inductions should be completed before the season's start with content, exact date(s) and groups attended evidenced. The club must submit the presented slides that was shared at the event to prove there is comprehensive communication.\n\nLines of communication, grievance\n\nwhistleblowing processes are communicated along with child protection and serious complaints procedure. The communication process sets out protection for players, parents and coaches in terms of how and when dialogue is appropriate. The club’s player welfare officer is introduced and made available. Codes of conduct are detailed; expectations are specified to create a safe environment with responsible actions.\n\nAttendance, game time and game start keeping policies are articulated. Players’ medical screening is ideally completed by that time and follow up plans for prehab/conditioning programs for pre-season are accessible (while similar services for competition and post-season phases are outlined). Injured players understand in-season medical support and return to play protocols.\n\nThe club might provide an overview of their mission, vision, philosophy in player development, high level details of the coaching methodology, the program’s individual player focus and playing style. Players are completely comfortable in the organisation for their season; they know where to be and when and are provided with information about the equipment they will receive or need to source.",
+   "type": "ticks",
+   "assessors": 2,
+   "criteria": [
+    "The Player/ Parent Induction process is thorough and details all the required content that will be essential for the season including operational, technical, medical,...",
+    "The induction covers all age groups between u9 to u18 and may be delivered separately for different age groups.",
+    "Inductions should be completed before the season's start with content, exact date(s) and groups attended evidenced.",
+    "The club must submit the presented slides that was shared at the event to prove there is comprehensive communication.",
+    "Lines of communication, grievance",
+    "whistleblowing processes are communicated along with child protection and serious complaints procedure."
+   ]
+  },
+  {
+   "id": "P14",
+   "section": "planning",
+   "group": "Coaches Education and Support",
+   "name": "Club Coach Development Strategy",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Electronic Submission",
+   "guidance": "Club coach development strategy.",
+   "descriptor": "The club has a clear and well-defined coach development strategy to support the professional and personal growth of its coaches. This is demonstrated by a high level of strategic planning and a significant number of annual educational events hosted at the club, providing an informal education process for all coaches from U9s to U18s.\n\nThe strategy outlines a detailed profile for each member of the coaching staff as part of their individual development plan, highlighting their key strengths, main areas for development, and a tailored plan to support their progression toward formal qualifications in the short, medium, and long term, either internally within the club or externally within the Football Queensland programs that are designed to advance identified coaches. Additionally, the plan informs the club’s management about the Technical Director’s and Technical Lead’s responsibilities, tasks, and performance in relation to coach development.\n\nKey components of the plan may include the club's optimal/ideal coach profile, recruitment strategies for coaching talent, availability of mentoring opportunities, both informal and formal educational events, individual development plans (IDPs), self-reflection protocols, and access to bursaries or scholarship. It may also allocate time for coaches to explore areas of development beyond technical coaching, such as sports science, sports psychology, match analysis, talent identification, or other relevant disciplines. The strategy ensures that all staff have access to these opportunities, which may span various disciplines within the club.\n\nThe strategy should include mid- and long-term goals from the club’s perspective, along with a clear plan on how the Club intend to achieve 50/50 gender parity in coaching positions.",
+   "type": "ticks",
+   "assessors": 2,
+   "criteria": [
+    "The club has a clear and well-defined coach development strategy to support the professional and personal growth of its coaches.",
+    "This is demonstrated by a high level of strategic planning and a significant number of annual educational events hosted at the club, providing an informal education...",
+    "The strategy outlines a detailed profile for each member of the coaching staff as part of their individual development plan, highlighting their key strengths, main...",
+    "Additionally, the plan informs the club’s management about the Technical Director’s and Technical Lead’s responsibilities, tasks, and performance in relation to coach...",
+    "Key components of the plan may include the club's optimal/ideal coach profile, recruitment strategies for coaching talent, availability of mentoring opportunities,...",
+    "It may also allocate time for coaches to explore areas of development beyond technical coaching, such as sports science, sports psychology, match analysis, talent..."
+   ]
+  },
+  {
+   "id": "P15",
+   "section": "planning",
+   "group": "Coaches Education and Support",
+   "name": "Coach Onboarding and Retention Process",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Electronic Submission",
+   "guidance": "Coach onboarding, induction and retention process, including safeguarding education.",
+   "descriptor": "The club has a clear and detailed process for onboarding and retention of coaches, both new and retained, across all age groups from u9s to u18s. Coaches are provided with a structured onboarding process that extends beyond an 'induction night' event/s and adequately prepares them before they begin their coaching responsibilities. As part of this process, clubs could hold mid-year and end-of-season meetings with coaches to discuss performance reviews and development opportunities.\n\nFrom an HR perspective, coaches are welcomed with a thorough explanation of all policies and procedures. These include member protection protocols such as blue cards protocol, safeguarding protocols, complaints processes, and more. They are introduced to key figures within the club, including the president, board members, general manager, technical directors and technical leads, other coaches, staff members, players, and parents, etc. From a technical standpoint, coaches are provided with a comprehensive overview of the club’s Player Development and Coaching Methodology Principles (and other key documentation), which align with its overarching values, mission, vision and philosophy at the Club.\n\nWhere applicable, clubs provide evidence that coaches are given a detailed position description and/or a formal contract or agreement. These may include key performance indicators (KPIs) to clarify their roles and responsibilities. They may serve a probationary period during which they receive ongoing feedback and support from the Technical Directors and Technical Leads. Coaches are expected to become familiar with the club's football operations and, where possible, receive a full briefing on the team and players they will work with. This includes reviewing previous reports, accessing the players' most current development plans, and receiving updates on relevant matters such as personality traits, injuries, family circumstances, or other pertinent information. By the end of the induction process, all staff members must be well-versed in the coaching methodology, playing style, player feedback and review processes, as well as deadlines and record-keeping protocols. Coaches are also informed about how their performance will be assessed and reviewed, and the development and support opportunities available to them.\n\nThe club provides evidence of an effective system for tracking the coach onboarding and retention process throughout the season, which includes documenting the date, time, and location of sessions and meetings, staff members in attendance, the content covered during the induction, and any other relevant details.",
+   "type": "ticks",
+   "assessors": 2,
+   "criteria": [
+    "The club has a clear and detailed process for onboarding and retention of coaches, both new and retained, across all age groups from u9s to u18s.",
+    "Coaches are provided with a structured onboarding process that extends beyond an 'induction night' event/s and adequately prepares them before they begin their...",
+    "As part of this process, clubs could hold mid-year and end-of-season meetings with coaches to discuss performance reviews and development opportunities.",
+    "From an HR perspective, coaches are welcomed with a thorough explanation of all policies and procedures.",
+    "These include member protection protocols such as blue cards protocol, safeguarding protocols, complaints processes, and more.",
+    "They are introduced to key figures within the club, including the president, board members, general manager, technical directors and technical leads, other coaches,...",
+    "From a technical standpoint, coaches are provided with a comprehensive overview of the club’s Player Development and Coaching Methodology Principles (and other key..."
+   ]
+  },
+  {
+   "id": "D1",
+   "section": "delivery",
+   "group": "Program Management and Monitoring",
+   "name": "Attendance and Game Time Record",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 4,
+   "evidence": "Electronic Submission",
+   "guidance": "Attendance and game time records for academy teams.",
+   "descriptor": "Provide attendance and game time records to date for all relevant age groups. These records help identify trends in player attendance and game time and enable the club to trigger appropriate follow-up actions or support for players. They can also be used as part of the player review process.\n\nThe club has a well-planned method for attendance recording, and the data process allows coaches and technicians easy access to relevant information. Attendance records include reasons for absence, which may trigger follow-up actions. Logs are kept up to date and accessible for the Technical Director or Technical Lead to resolve issues relating to game time, player selection, or adherence to club policies. Attendance data may also link to player welfare tracking, supporting early identification of social or psychological concerns.\n\nThe club maintains a detailed process for logging player game time. Coaches and the Technical Director or Technical Lead can access this information freely, and it is updated weekly. Game time data provides insights that inform decisions on player development, squad placement, playing minutes, and positional exposure, and can be integrated into player reports and development plans.\n\nGame time data is reviewed against the planned framework for each age group to ensure alignment with the club’s development approach. The information is used to check conformity to planned targets and inform future planning, including arranging additional matches or friendlies where required.",
+   "type": "ticks",
+   "assessors": 2,
+   "criteria": [
+    "Provide attendance and game time records to date for all relevant age groups.",
+    "These records help identify trends in player attendance and game time and enable the club to trigger appropriate follow-up actions or support for players.",
+    "They can also be used as part of the player review process.",
+    "The club has a well-planned method for attendance recording, and the data process allows coaches and technicians easy access to relevant information.",
+    "Attendance records include reasons for absence, which may trigger follow-up actions.",
+    "Logs are kept up to date and accessible for the Technical Director or Technical Lead to resolve issues relating to game time, player selection, or adherence to club..."
+   ]
+  },
+  {
+   "id": "D6",
+   "section": "delivery",
+   "group": "Program Management and Monitoring",
+   "name": "Session Plan Library",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Electronic Submission, Club visits",
+   "guidance": "Access to or export of your session plan library.",
+   "descriptor": "The club’s session plan library is stored in a centralised, easily accessible location for all coaching staff and is available to FQ Club Development Ambassadors prior to club visits. Session plans for all age groups are player-specific, current, and reviewed by the Technical Director to ensure a consistent approach across the program.\n\nCoaches can access session plans from other age groups to encourage collaboration and knowledge sharing. All session plans align with the club’s periodisation framework and reflect its player development and coaching methodology principles.\n\nSession plans, including goalkeeper, individualised, and specialised sessions, are clearly evidenced and uploaded using a consistent naming convention across all ages and stages. Additional planning evidence may also be provided where relevant.",
+   "type": "ticks",
+   "assessors": 2,
+   "criteria": [
+    "The club’s session plan library is stored in a centralised, easily accessible location for all coaching staff and is available to FQ Club Development Ambassadors...",
+    "Session plans for all age groups are player-specific, current, and reviewed by the Technical Director to ensure a consistent approach across the program.",
+    "Coaches can access session plans from other age groups to encourage collaboration and knowledge sharing.",
+    "All session plans align with the club’s periodisation framework and reflect its player development and coaching methodology principles.",
+    "Session plans, including goalkeeper, individualised, and specialised sessions, are clearly evidenced and uploaded using a consistent naming convention across all ages...",
+    "Additional planning evidence may also be provided where relevant."
+   ]
+  },
+  {
+   "id": "D17",
+   "section": "delivery",
+   "group": "Match Day Observation",
+   "name": "Coach Interaction Observation (Match Day)",
+   "kind": "onfield",
+   "maxScore": 3,
+   "weight": 8,
+   "evidence": "Club visits",
+   "guidance": "No submission required. For SEQ clubs, observed mainly at FQ Carnivals and events; regional clubs at weekly observations at regional centres.",
+   "descriptor": "No submission required. Training observations are considered when assessing match day coaching to evaluate the transfer and consistency of learning outcomes, as well as the prioritization of long-term player development. The planning, preparation, conduct, and evaluation of match day activities are aligned with the club's vision, philosophy, and coaching methodology. Coaches are assessed on how their interactions reflect the club’s MVP and values, as outlined in their planning.\n\nAssessment also examines whether match day planning is designed with specific technical or tactical objectives to meet individual and team needs. Effective organization is evidenced by timely execution, efficient use of warm-up time, appropriate allocation of field space and equipment, and optimal utilization of available staff. Coaches are evaluated on their ability to adapt and engage players through a variety of methods and technology before, during, and after the game. Interactions and feedback must be age- and stage-appropriate, encompassing team and individual tasks that are linked to learning outcomes.\n\nThe way coaches interact with players—including tone, body language, and timing—is also assessed. Coaches are expected to motivate, influence, and inspire players effectively. High scores are achieved through positive interactions with team members and club technical staff, fostering an exchange of ideas, knowledge sharing, and collaboration. Additionally, coaches are evaluated on their respectful and constructive interactions with officials, opposition staff, and players.\n\nMatch day evaluation involves engaging players and staff in reflective practices that analyse performance and learning outcomes. Finally, the appearance, behaviour, and overall conduct of the coach must consistently align with the club’s values and beliefs.\n\nFull marks are awarded if there is clear consistency and alignment between the boys' and girls' programs in the delivery of the club's player development philosophy, coaching methodology, and delivery standards.",
+   "type": "ticks",
+   "assessors": 2,
+   "criteria": [
+    "Training observations are considered when assessing match day coaching to evaluate the transfer and consistency of learning outcomes, as well as the prioritization of...",
+    "The planning, preparation, conduct, and evaluation of match day activities are aligned with the club's vision, philosophy, and coaching methodology.",
+    "Coaches are assessed on how their interactions reflect the club’s MVP and values, as outlined in their planning.",
+    "Assessment also examines whether match day planning is designed with specific technical or tactical objectives to meet individual and team needs.",
+    "Effective organization is evidenced by timely execution, efficient use of warm-up time, appropriate allocation of field space and equipment, and optimal utilization...",
+    "Coaches are evaluated on their ability to adapt and engage players through a variety of methods and technology before, during, and after the game.",
+    "Interactions and feedback must be age- and stage-appropriate, encompassing team and individual tasks that are linked to learning outcomes.",
+    "The way coaches interact with players—including tone, body language, and timing—is also assessed."
+   ]
+  },
+  {
+   "id": "D20",
+   "section": "delivery",
+   "group": "Individual Development and Player Reviews",
+   "name": "Players’ Individual Development Plans",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Electronic Submission",
+   "guidance": "Dated player individual development plans and review records.",
+   "descriptor": "The club maintains comprehensive and well-documented records of individual player feedback and assessments throughout the season. A structured Individual Development Plan (IDP) process is implemented using appropriate evaluation tools, delivery methods, timing, and follow-up procedures to ensure feedback is consistent, meaningful, and actionable. Players participate in a minimum of two formal reviews per season (ideally three), in addition to regular self-assessments.\n\nThe review process is closely aligned with the club’s goal-setting and IDP framework, providing regular checkpoints for players to reflect on progress, review development objectives, and measure performance against agreed goals. Feedback is tailored to each player’s technical, tactical, physical, and personal development needs, helping identify strengths, areas for improvement, and clear actions for future development.\n\nFeedback incorporates input from age-group coaches, Technical Leads, the Technical Director, and other relevant staff where appropriate, providing a holistic view of player progress. Where age-appropriate, video analysis and objective performance data may be incorporated to support self-reflection and targeted development.\n\nIDPs are regularly reviewed and refined to ensure development priorities remain relevant and aligned to each player’s needs and long-term objectives. Outcomes from player reviews, self-assessments, and IDPs inform player progression, retention, re-trial, release, and end-of-season decisions, with clear processes and outcomes communicated to players and parents.",
+   "type": "ticks",
+   "assessors": 2,
+   "criteria": [
+    "The club maintains comprehensive and well-documented records of individual player feedback and assessments throughout the season.",
+    "A structured Individual Development Plan (IDP) process is implemented using appropriate evaluation tools, delivery methods, timing, and follow-up procedures to ensure...",
+    "Players participate in a minimum of two formal reviews per season (ideally three), in addition to regular self-assessments.",
+    "The review process is closely aligned with the club’s goal-setting and IDP framework, providing regular checkpoints for players to reflect on progress, review...",
+    "Feedback is tailored to each player’s technical, tactical, physical, and personal development needs, helping identify strengths, areas for improvement, and clear...",
+    "Feedback incorporates input from age-group coaches, Technical Leads, the Technical Director, and other relevant staff where appropriate, providing a holistic view of..."
+   ]
+  },
+  {
+   "id": "D23",
+   "section": "delivery",
+   "group": "Coach Reviews and Mentoring",
+   "name": "Coaches' Individual Development Plans",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Electronic Submission",
+   "guidance": "Dated coach individual development plans.",
+   "descriptor": "The club provides detailed evidence of the implementation of Individual Development Plans (IDPs) for all academy coaches. The club follows established processes for review frequency and documents evidence for all coaches, with check-in points scheduled throughout the season to track progress, at a minimum, on a quarterly basis (evidence should be dated).\n\nCoaches are encouraged to focus on identified areas of strength and areas for improvement linked to personal and football competencies, with their IDPs set up to be appropriate for their stage of development. There is consistent evidence of IDPs showing a high level of detail, clear objectives, and ongoing reflection.\n\nCoaches are given benchmarks and growth pathways for both personal and professional development and receive additional support, either internally or externally, through a mentor network, which includes, but is not limited to, Technical Directors, Technical Leads, Heads of Phase, senior coaches, experienced coaches, or peer mentoring between coaches.\n\nThere is a clear link between ongoing self-evaluation processes and the coaches’ IDPs, ensuring alignment between individual learning and club objectives. A season-ending performance review provides guidance to inform the next season’s plan. High coach retention may indicate that coaches are well-supported, valued, and cared for year after year.",
+   "type": "ticks",
+   "assessors": 2,
+   "criteria": [
+    "The club provides detailed evidence of the implementation of Individual Development Plans (IDPs) for all academy coaches.",
+    "The club follows established processes for review frequency and documents evidence for all coaches, with check-in points scheduled throughout the season to track...",
+    "Coaches are encouraged to focus on identified areas of strength and areas for improvement linked to personal and football competencies, with their IDPs set up to be...",
+    "There is consistent evidence of IDPs showing a high level of detail, clear objectives, and ongoing reflection.",
+    "Coaches are given benchmarks and growth pathways for both personal and professional development and receive additional support, either internally or externally,...",
+    "There is a clear link between ongoing self-evaluation processes and the coaches’ IDPs, ensuring alignment between individual learning and club objectives.",
+    "A season-ending performance review provides guidance to inform the next season’s plan.",
+    "High coach retention may indicate that coaches are well-supported, valued, and cared for year after year."
+   ]
+  },
+  {
+   "id": "O7",
+   "section": "outcomes",
+   "group": "Player Development",
+   "name": "Talented Player Programs (FQ Emerging & FQ Academy Regional Programs)",
+   "kind": "fq",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Assessed by FQ",
+   "guidance": "Assessed by FQ from program records. No submission needed.",
+   "descriptor": "For this line item, Talented Support Program players are those aged U13–U16 who have been officially selected into an FQ Emerging (Metro) or FQ Academy Regional program during the current Club Development & Assessment year, but have not been selected to represent an outdoor State Team.\n\nNo submission is required for Queensland-based players, as FQ will assess eligibility following the relevant program selection process.",
+   "type": "value",
+   "assessors": 1,
+   "unit": "program players",
+   "bands": [
+    {
+     "min": 0,
+     "score": 0
+    },
+    {
+     "min": 1,
+     "score": 1
+    },
+    {
+     "min": 6,
+     "score": 2
+    },
+    {
+     "min": 10,
+     "score": 3
+    }
+   ]
+  },
+  {
+   "id": "O8",
+   "section": "outcomes",
+   "group": "Player Development",
+   "name": "Progressing Players",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Electronic Submission",
+   "guidance": "List of players progressing to higher-level programs, with evidence.",
+   "descriptor": "This area of assessment is designed to indicate how effectively identified players are supported to progress through the FA/FQ player development pyramid.  The club should provide evidence for moving players through this pathway.  The club is in regular discussion with a prospective new club and may even have a formal agreement in place, that might lead to trials in season (with the current club's consent).  Player losses/movement are pre-planned to help avoid mass open trials. To score highly in this area there must be evidence that at least 1 player has progressed the player pathway with the level of communication and transparency as detailed above. Players that move to another club at the end of the season do not simply leave the club as they want to play in a different environment. Scoring in this area is applicable to Silver, Bronze and Development Committed rated clubs only.\n\nScoring in this area is applicable to Silver, Bronze and Development Committed rated clubs only.",
+   "type": "ticks",
+   "assessors": 1,
+   "criteria": [
+    "This area of assessment is designed to indicate how effectively identified players are supported to progress through the FA/FQ player development pyramid.",
+    "The club should provide evidence for moving players through this pathway.",
+    "The club is in regular discussion with a prospective new club and may even have a formal agreement in place, that might lead to trials in season (with the current...",
+    "Player losses/movement are pre-planned to help avoid mass open trials."
+   ],
+   "exceptShields": [
+    "Gold"
+   ]
+  },
+  {
+   "id": "O10",
+   "section": "outcomes",
+   "group": "Retention",
+   "name": "Player Retention",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 8,
+   "evidence": "Electronic Submission",
+   "guidance": "Player retention list using the FQ template.",
+   "descriptor": "Clubs are required to complete the provided 'O10 – Player Retention' template for the u9-u18 teams as part of the non-negotiables (item NN4), located in the club folder in the FQ Club Development Hub. Player retention is calculated for academy players for the u10-u18 teams. Any players who departed the club due to progressing to a higher ranked club are classified as 'retained players' and are required to be listed in the appropriate section of the template. Evidence between clubs must be provided for any player passed on to a higher ranked club.\n\nIn regional areas, the assessment focus is further expanded to include internal player progression into the club’s senior QPL environment, or supporting players who leave the region to pursue education, training, or advanced football opportunities.\n\nThe player retention scoring breakdown is as follows:\n\n• Percentage >= 85% = 3 points\n\n• 80% =< percentage < 85% = 2.7 points\n\n• 75% =< percentage < 80% = 2.4 points\n\n• 70% =< percentage < 75% = 2.1 points\n\n• 65% =< percentage < 70% = 1.8 points\n\n• 60% =< percentage < 65% = 1.5 points\n\n• 55% =< percentage < 60% = 1.2 points\n\n• 50% =< percentage < 55% = 0.9 points\n\n• Percentage < 50% = 0 points",
+   "type": "value",
+   "assessors": 1,
+   "unit": "% retained",
+   "bands": [
+    {
+     "min": 0,
+     "score": 0
+    },
+    {
+     "min": 50,
+     "score": 0.9
+    },
+    {
+     "min": 55,
+     "score": 1.2
+    },
+    {
+     "min": 60,
+     "score": 1.5
+    },
+    {
+     "min": 65,
+     "score": 1.8
+    },
+    {
+     "min": 70,
+     "score": 2.1
+    },
+    {
+     "min": 75,
+     "score": 2.4
+    },
+    {
+     "min": 80,
+     "score": 2.7
+    },
+    {
+     "min": 85,
+     "score": 3
+    }
+   ]
+  },
+  {
+   "id": "O11",
+   "section": "outcomes",
+   "group": "Member Satisfaction",
+   "name": "Member Experience Surveys",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Email list, FQ Survey",
+   "guidance": "Member email list for the FQ member experience survey.",
+   "descriptor": "A survey will be distributed twice by FQ to parents of u9-u18 registered players of your club. FQ will also ask the clubs to distribute the survey link to their members.\n\nThe first collection point will take place in March/April, focusing on club onboarding and early satisfaction with the player development program. The second collection point will occur at the end of August, gathering overall feedback from the season. An average Net Promoter Score (NPS) will be calculated across both data points to form each club’s final score.\n\nYour members will be asked about their satisfaction regarding coaching, technical services, facilities, individual player feedback, training, match day experience, etc. This area will be scored using the Net Promoter Score methodology and results collected and processed by FQ.\n\nThe feedback will be uploaded into the club’s CDU folder at the conclusion of the Club Development & Assessment year.\n\nMinimum number of responses to be evaluated in each timepoint: 30\n\nThe Average NPS scoring breakdown is as follows:\n\n• NPS >= 30 = 3 points\n\n• 20 =<  NPS < 30 = 2.5 points\n\n• 15 =<  NPS < 20 = 2 points\n\n• 10 =<  NPS < 15 = 1.5 point\n\n• 5 =<  NPS < 10 = 1 point\n\n• 0 =<  NPS < 5 = 0.5 point\n\n• NPS <0 = 0 points",
+   "type": "value",
+   "assessors": 1,
+   "unit": "average NPS",
+   "bands": [
+    {
+     "min": -100,
+     "score": 0
+    },
+    {
+     "min": 0,
+     "score": 0.5
+    },
+    {
+     "min": 5,
+     "score": 1
+    },
+    {
+     "min": 10,
+     "score": 1.5
+    },
+    {
+     "min": 15,
+     "score": 2
+    },
+    {
+     "min": 20,
+     "score": 2.5
+    },
+    {
+     "min": 30,
+     "score": 3
+    }
+   ]
+  },
+  {
+   "id": "O13",
+   "section": "outcomes",
+   "group": "Strategic Plan",
+   "name": "Female Technical Staff",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Electronic submission",
+   "guidance": "List of female technical staff.",
+   "descriptor": "In line with the Football Australia and FQ strategic target of 50/50 gender parity, this item assesses the current percentage of female technical staff holding positions at the club.\n\nThe club is required to list all coaching staff and their current valid qualifications as part of the Technical Staff Qualification submission via the template located in the Club's folder in the FQ Club Development Hub.\n\nThe female technical staff scoring breakdown is as follows:\n\nPercentage >= 35% = 3 points\n\n25% =< percentage < 35% = 2.5 points\n\n20% =< percentage < 25% = 2 points\n\n15% =< percentage < 20% = 1.5 point\n\n10% =< percentage < 15% = 1 point\n\n0% < percentage < 10% = 0 points",
+   "type": "value",
+   "assessors": 1,
+   "unit": "% female technical staff",
+   "bands": [
+    {
+     "min": 0,
+     "score": 0
+    },
+    {
+     "min": 10,
+     "score": 1
+    },
+    {
+     "min": 15,
+     "score": 1.5
+    },
+    {
+     "min": 20,
+     "score": 2
+    },
+    {
+     "min": 25,
+     "score": 2.5
+    },
+    {
+     "min": 35,
+     "score": 3
+    }
+   ]
+  },
+  {
+   "id": "O14",
+   "section": "outcomes",
+   "group": "Strategic Plan",
+   "name": "Female Participation",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Electronic submission",
+   "guidance": "Female participation numbers.",
+   "descriptor": "In line with the Football Australia and FQ strategic target of 50/50 gender parity, this item assesses the current percentage of female players at the club in relation to the overall player base along with the growth of female participation from 2026 > 2027. Club scores are calculated by taking the state's average participation and player growth into account.\n\nNo submission is required as scores will be calculated based on player registration data recorded in Squadi. Clubs should ensure all players are correctly registered, as failure to register players correctly may result in a discrepancy in scoring.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "O15",
+   "section": "outcomes",
+   "group": "Retention",
+   "name": "Coach Retention",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 4,
+   "evidence": "Electronic Submission",
+   "guidance": "Coach retention information (from your staff qualification template).",
+   "descriptor": "Coach retention information will be collected through the Technical Staff Qualification submission via the template located in the club's folder in the FQ Club Development Hub.\n\nCoach retention is calculated based on the technical staff (Technical Director, Technical leads and Head Coaches) being retained from the previous year, recognising the club's ability to retain staff and provide continuity within its technical development program. Additional points will be awarded for staff who have been at the club for at least three years, with a higher weighting applied to the Technical Director (TD) and Technical Leads.\n\nCoaches progressing from the club's community football programs into its academy program, or from an assistant role to a head coach role will be considered retained coaches.\n\nSimilarly to O10 - Player Retention, coaches progressing to higher-ranked clubs will also be recognised as retained, provided there is evidence of a prior agreement between the two clubs supporting the coach's progression.\n\nThe coach retention scoring breakdown is as follows:\n\n• Percentage >= 85% = 3 points\n\n• 80% =< percentage < 85% = 2.7 points\n\n• 75% =< percentage < 80% = 2.4 points\n\n• 70% =< percentage < 75% = 2.1 points\n\n• 65% =< percentage < 70% = 1.8 points\n\n• 60% =< percentage < 65% = 1.5 points\n\n• 55% =< percentage < 60% = 1.2 points\n\n• 50% =< percentage < 55% = 0.9 points\n\n• Percentage < 50% = 0 points",
+   "type": "value",
+   "assessors": 1,
+   "unit": "% retained",
+   "bands": [
+    {
+     "min": 0,
+     "score": 0
+    },
+    {
+     "min": 50,
+     "score": 0.9
+    },
+    {
+     "min": 55,
+     "score": 1.2
+    },
+    {
+     "min": 60,
+     "score": 1.5
+    },
+    {
+     "min": 65,
+     "score": 1.8
+    },
+    {
+     "min": 70,
+     "score": 2.1
+    },
+    {
+     "min": 75,
+     "score": 2.4
+    },
+    {
+     "min": 80,
+     "score": 2.7
+    },
+    {
+     "min": 85,
+     "score": 3
+    }
+   ]
+  },
+  {
+   "id": "O16",
+   "section": "outcomes",
+   "group": "Club Conduct",
+   "name": "Club Disciplinary Performance",
+   "kind": "document",
+   "maxScore": 3,
+   "weight": 6,
+   "evidence": "Electronic submission",
+   "guidance": "Disciplinary records for academy teams across the season.",
+   "descriptor": "The club demonstrates a consistent commitment to fostering a positive, respectful, and safe match day environment focused on development for players, coaches, technical staff, team officials, and spectators. The club actively promotes behaviours that align with Football Queensland’s and the clubs, values, codes of conduct, and competition regulations.\n\nAssessment will consider the club's overall disciplinary record across all Academy teams, including yellow cards, red cards, misconduct reports, suspended matches, and monetary fines issued throughout the season. The objective is to encourage positive touchline behaviours, respect for match officials, opponents, and the game, while reducing incidents that negatively impact the football environment that detract from learning.\n\nThe club's end-of-season disciplinary record should demonstrate a commitment to maintaining standards that are at or above Football Queensland benchmarks. Consistently low levels of disciplinary sanctions may indicate that positive behavioural expectations are embedded across the club's football program.\n\nAs part of the induction processes it is recommended that the club educates players, coaches, technical staff, and team officials on expected behaviours and takes proactive measures to minimise misconduct throughout the season. The club should implement strategies that promote self-discipline, emotional control, respect, accountability, and positive role modelling from players, coaches, and technical staff.\n\nNote: Any offences or disciplinary actions occurring after the scores have been confirmed will be considered in the following year's assessment.",
+   "type": "direct",
+   "assessors": 1
+  },
+  {
+   "id": "NN1",
+   "section": "nn",
+   "group": "Non-Negotiables",
+   "name": "Fee Transparency",
+   "kind": "document",
+   "maxScore": 1,
+   "weight": 0,
+   "evidence": "Electronic submission",
+   "guidance": "Fee breakdown using the FQ fee template.",
+   "descriptor": "The club is required to provide a breakdown of fees using the FQ template to ensure comparability across all clubs. Additionally, it must provide a statement confirming that all academy development fees are exclusively used to support the club’s academy program",
+   "type": "yesno",
+   "assessors": 1
+  },
+  {
+   "id": "NN2",
+   "section": "nn",
+   "group": "Non-Negotiables",
+   "name": "Scholarship positions",
+   "kind": "document",
+   "maxScore": 1,
+   "weight": 0,
+   "evidence": "Electronic submission",
+   "guidance": "List of scholarship players and the scholarship amounts.",
+   "descriptor": "The club is required to provide a list of players who have received a full or partial scholarship for the current season, in accordance with the licence agreement (if applicable).",
+   "type": "yesno",
+   "assessors": 1
+  },
+  {
+   "id": "NN3",
+   "section": "nn",
+   "group": "Non-Negotiables",
+   "name": "Coaches Registration",
+   "kind": "document",
+   "maxScore": 1,
+   "weight": 0,
+   "evidence": "Electronic submission via Squadi",
+   "guidance": "Squadi export showing all coaches are registered.",
+   "descriptor": "All club coaches across all programs must be registered in Squadi, the official system for the season. Registration for coaches is free of charge.\n\nAs part of the Technical Staff Qualification submission, the club is required to provide a list containing all coaches' details and their team allocations.",
+   "type": "yesno",
+   "assessors": 1
+  },
+  {
+   "id": "NN4",
+   "section": "nn",
+   "group": "Non-Negotiables",
+   "name": "Fielding teams and squad numbers",
+   "kind": "document",
+   "maxScore": 1,
+   "weight": 0,
+   "evidence": "Electronic submission",
+   "guidance": "Complete player lists for every academy team.",
+   "descriptor": "The club is required to provide a complete list of players by the deadline set by FQ before the season commences. If the squad list is incomplete or changes occur, regular updates must be provided to FQ's Competition and Technical Department. All teams must be fielded in accordance with the licence agreement.",
+   "type": "yesno",
+   "assessors": 1
+  },
+  {
+   "id": "NN5",
+   "section": "nn",
+   "group": "Non-Negotiables",
+   "name": "Technical Director Qualification",
+   "kind": "document",
+   "maxScore": 1,
+   "weight": 0,
+   "evidence": "Electronic submission",
+   "guidance": "Technical Director qualification or current enrolment evidence.",
+   "descriptor": "Tier 1 Club Technical Directors must hold or be enrolled in the current season in the AFC/Football Australia 'B' Diploma or Licence, or an overseas equivalent. The Technical Director must reside in Queensland to attend training, games, meetings, and fulfil club duties.\n\nWhile the qualification remains a key requirement, Football Queensland recognises that other factors may contribute to a Technical Director's suitability for the role. These include previous experience as a Technical Director, coaching experience, the level of support provided by the club, the club's technical environment, and equity considerations.\n\nAny request for an exemption or consideration of exceptional circumstances will be assessed on a case-by-case basis, at the sole discretion of FQ, taking into account the supporting documentation and evidence provided by the club. An exemption is not automatic and will only be considered where sufficient justification is demonstrated.",
+   "type": "yesno",
+   "assessors": 1
+  },
+  {
+   "id": "NN6",
+   "section": "nn",
+   "group": "Non-Negotiables",
+   "name": "Safeguarding (Blue Cards)",
+   "kind": "document",
+   "maxScore": 1,
+   "weight": 0,
+   "evidence": "Electronic submission",
+   "guidance": "Blue card numbers and expiry dates for all technical staff.",
+   "descriptor": "As part of the Technical Staff Qualification submission, the club is required to provide a list including the full names, Blue Card numbers, and expiry dates of all coaches, support staff, and administrators involved in the academy program. The template provided by FQ must be used for this submission.",
+   "type": "yesno",
+   "assessors": 1
+  }
+ ],
+ "thresholdOutcomes": [
+  {
+   "code": 4,
+   "label": "Gold Met"
+  },
+  {
+   "code": 3,
+   "label": "Silver Met"
+  },
+  {
+   "code": 2,
+   "label": "Bronze Met"
+  },
+  {
+   "code": 1,
+   "label": "Development Committed Met"
+  },
+  {
+   "code": 0.5,
+   "label": "On Notice"
+  },
+  {
+   "code": 0,
+   "label": "Not Met"
+  }
+ ],
+ "review": {
+  "days": 8,
+  "maxItems": {
+   "staff": 1,
+   "planning": 2,
+   "delivery": 2,
+   "outcomes": 1
+  }
+ },
+ "staffScoring": {
+  "note": "Tier 2 staff list (Appendix 8). Lookup tables as Tier 1 (no significant staff qualification changes for 2027). Suggested scores only.",
+  "tdTable": [
+   {
+    "qualification": "Pro Diploma",
+    "score": 3
+   },
+   {
+    "qualification": "A Diploma + CET or Sport Science Degree",
+    "score": 3
+   },
+   {
+    "qualification": "A Diploma + 5+ years at the Current Club",
+    "score": 3
+   },
+   {
+    "qualification": "A Diploma or Equivalent",
+    "score": 2
+   },
+   {
+    "qualification": "B Diploma or Equivalent",
+    "score": 1
+   },
+   {
+    "qualification": "C Diploma or Equivalent",
+    "score": 0
+   },
+   {
+    "qualification": "No Qualification",
+    "score": 0
+   },
+   {
+    "qualification": "Other (please specify in Additional Comment)",
+    "score": null
+   }
+  ],
+  "coachTable": [
+   {
+    "qualification": "Pro Diploma",
+    "u15plus": 3,
+    "u14minus": 3,
+    "female": 3
+   },
+   {
+    "qualification": "A Diploma or Equivalent",
+    "u15plus": 3,
+    "u14minus": 3,
+    "female": 3
+   },
+   {
+    "qualification": "B Diploma or Equivalent",
+    "u15plus": 2,
+    "u14minus": 3,
+    "female": 3
+   },
+   {
+    "qualification": "C Diploma or Equivalent",
+    "u15plus": 1,
+    "u14minus": 2,
+    "female": 2
+   },
+   {
+    "qualification": "A Diploma GK or Level 3 GK",
+    "u15plus": 3,
+    "u14minus": 3,
+    "female": 3
+   },
+   {
+    "qualification": "B Diploma GK or Level 2 GK",
+    "u15plus": 2,
+    "u14minus": 3,
+    "female": 3
+   },
+   {
+    "qualification": "C Diploma GK or Level 1 GK",
+    "u15plus": 1,
+    "u14minus": 2,
+    "female": 2
+   },
+   {
+    "qualification": "Foundation of Football",
+    "u15plus": 0,
+    "u14minus": 1,
+    "female": 1
+   },
+   {
+    "qualification": "Skill Training / Game Training / Senior Certificate",
+    "u15plus": 0,
+    "u14minus": 1,
+    "female": 1
+   },
+   {
+    "qualification": "Community GK or Foundation of GK",
+    "u15plus": 0,
+    "u14minus": 1,
+    "female": 1
+   },
+   {
+    "qualification": "Grassroots Certificate (Miniroos)",
+    "u15plus": 0,
+    "u14minus": 0,
+    "female": 0
+   },
+   {
+    "qualification": "Other (please specify in Additional Comment)",
+    "u15plus": null,
+    "u14minus": null,
+    "female": null
+   },
+   {
+    "qualification": "No Qualification",
+    "u15plus": 0,
+    "u14minus": 0,
+    "female": 0
+   }
+  ],
+  "experienceTable": [
+   {
+    "years": "> 5 years",
+    "score": 3
+   },
+   {
+    "years": "3-4  years",
+    "score": 2
+   },
+   {
+    "years": "1-2 years",
+    "score": 1
+   },
+   {
+    "years": "< 1 year",
+    "score": 0
+   }
+  ],
+  "sportsScienceTable": [
+   {
+    "qualification": "University Degree",
+    "score": 3
+   },
+   {
+    "qualification": "TAFE/Similar",
+    "score": 2
+   },
+   {
+    "qualification": "Conditioning training course",
+    "score": 1
+   },
+   {
+    "qualification": "No Qualification/Experience",
+    "score": 0
+   }
+  ],
+  "employmentPoints": {
+   "Full Time": 6,
+   "Part Time": 3
+  },
+  "leadershipRoles": [
+   "Technical Director",
+   "Head of Junior Academy"
+  ],
+  "positions": {
+   "T01": "Technical Director",
+   "T02": "Head of Junior Academy",
+   "T03": "Academy Goalkeeper Coach",
+   "T04": "Female Technical Lead"
+  },
+  "ageGroups": {
+   "T05": [
+    "U18 Boys",
+    "U18 Girls",
+    "U17 Girls"
+   ],
+   "T06": [
+    "U16 Boys",
+    "U16 Girls"
+   ],
+   "T07": [
+    "U15 Boys",
+    "U15 Girls"
+   ],
+   "T08": [
+    "U14 Boys",
+    "U14 Girls"
+   ],
+   "T09": [
+    "U13 Boys",
+    "U13 Girls"
+   ],
+   "T10": [
+    "U12 Boys",
+    "U12 Girls"
+   ],
+   "T11": [
+    "U11 Boys",
+    "U11 Girls"
+   ],
+   "T12": [
+    "U10 Boys",
+    "U10 Girls"
+   ],
+   "T13": [
+    "U9 Boys"
+   ]
+  },
+  "youthAges": [
+   14,
+   15,
+   16,
+   17,
+   18
+  ],
+  "u15plusFromAge": 15,
+  "experienceItem": "T14",
+  "employmentItem": "T15",
+  "teams": [
+   "U18 Boys",
+   "U18 Girls",
+   "U17 Girls",
+   "U16 Boys",
+   "U16 Girls",
+   "U15 Boys",
+   "U15 Girls",
+   "U14 Boys",
+   "U14 Girls",
+   "U13 Boys",
+   "U13 Girls",
+   "U12 Boys",
+   "U12 Girls",
+   "U11 Boys",
+   "U11 Girls",
+   "U10 Boys",
+   "U10 Girls",
+   "U9 Boys"
+  ],
+  "rules": [
+   "TD occupying Head of Junior/Youth Academy role - both scores remain",
+   "TD coaching 1 team - that coaching score lowered by 1 point (applied automatically)",
+   "Female Technical Lead is scored as a coach (female column); not female - qualification score 0 (applied automatically)",
+   "Head of Junior/Youth Academy coaching 1 team in own phase - that score lowered by 1 (applied automatically)",
+   "Head of Junior/Youth Academy coaching 2 teams in other phase - one team scores 0",
+   "Head of Junior/Youth Academy coaching 2 teams in own phase - one lowered by 1, the other 0",
+   "Head of Junior/Youth coaching 1 team in other phase and 1 in own phase - youth score remains, junior 0",
+   "Academy coach coaching two teams - both scores remain; maximum 2 coaching roles, the 3rd (lowest) is removed (applied automatically)",
+   "If the confirmed qualification score is 0, the experience score is 0 (applied automatically)"
+  ],
+  "ssItem": null,
+  "roles": [
+   {
+    "item": "T01",
+    "position": "Technical Director",
+    "kind": "td"
+   },
+   {
+    "item": "T02",
+    "position": "Head of Junior Academy",
+    "kind": "lead",
+    "phase": "junior"
+   },
+   {
+    "item": "T03",
+    "position": "Academy Goalkeeper Coach",
+    "kind": "gk"
+   },
+   {
+    "item": "T04",
+    "position": "Female Technical Lead",
+    "kind": "ftl"
+   }
+  ]
+ }
+}
