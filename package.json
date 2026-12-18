@@ -5,10 +5,11 @@
   "main": "src/server.js",
   "type": "module",
   "scripts": {
-    "start": "node src/server.js",
+    "start": "node --env-file-if-exists=.env.local src/server.js",
     "reset": "rm -rf data/pgdata && echo Database reset. It will be re-seeded on next start.",
     "test": "node --test test/access.test.js test/scoring.test.js test/staff.test.js test/storage.test.js test/mirror.test.js",
-    "e2e": "node test/e2e.mjs"
+    "e2e": "node test/e2e.mjs",
+    "build": "node scripts/check.mjs"
   },
   "repository": {
     "type": "git",

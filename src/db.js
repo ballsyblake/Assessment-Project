@@ -17,7 +17,11 @@ const ROLE = { club: 'app_club', assessor: 'app_assessor', admin: 'app_admin' };
 const schemaSql = () => fs.readFileSync(path.join(here, 'schema.sql'), 'utf8');
 
 export let db;
-export const usingPostgresServer = () => Boolean(process.env.DATABASE_URL);
+// Neon's `neon env pull` writes a pooled DATABASE_URL (PgBouncer, transaction mode) and a
+// direct DATABASE_URL_UNPOOLED. This is a long-running server with its own pool, a pinned
+// session client and schema DDL at start-up, so it uses the direct connection when present.
+export const postgresUrl = () => process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || '';
+export const usingPostgresServer = () => Boolean(postgresUrl());
 
 // Hosted Postgres: a pool for user transactions, plus one dedicated connection for trusted
 // system work (auth, seeding, mail queue) so its session settings stay put.
@@ -48,7 +52,7 @@ class PgDatabase {
 
 export async function openDb({ dataDir = dataDirDefault(), memory = false } = {}) {
   if (usingPostgresServer() && !memory) {
-    db = new PgDatabase(process.env.DATABASE_URL);
+    db = new PgDatabase(postgresUrl());
     await db.connect();
     const { rows: [r] } = await db.query(`select to_regclass('public.settings') is null as fresh`);
     if (r.fresh) await db.exec(schemaSql());
