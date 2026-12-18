@@ -131,7 +131,7 @@ The tick criteria in that file are **placeholders** drafted from the 2027 descri
 - Outcome value items: the assessor enters the number (players, %, NPS) and the band gives the score.
 - Staff items: direct score entry. Non-negotiables: Met or Not met.
 - One assessor: Outcomes (data based), Staff Qualifications (calculated, one assessor per club confirms) and compliance non-negotiables NN1-NN6 (yes/no document checks). Two assessors: Planning, Delivery and the shield thresholds NN7-NN9.
-- Points = score × weighting. 2027 thresholds: Gold 75%, Silver 60%, Bronze 45%, Development Committed 35%. Failing a non-negotiable caps the rating at the current shield.
+- Points = score × weighting. 2027 thresholds: Tier 1 Gold 75%, Silver 60%, Bronze 45%, Development Committed 55% (per FQ; ratings are checked top down, so Tier 1 clubs scoring 45-59% rate Bronze and Development Committed is not reached); Tier 2 Development Committed 55%. Failing a non-negotiable caps the rating at the current shield.
 
 **Assignment.** One row per club × item × slot. There are no fixed pairs. Bulk tools assign one item across a pool (evidence items) or several items at one club (a visit). The database blocks the same person holding both slots on an item, and blocks a second slot on single-assessor items. A club's lead may score their own club.
 
