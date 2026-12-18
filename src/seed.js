@@ -114,7 +114,7 @@ function genScore(req, q, rand, base) {
   if (req.type === 'yesno') return { score: base ? base.score : rand() < 0.95 ? 1 : 0 };
   if (req.type === 'threshold') {
     if (base) return { score: base.score };
-    const level = q >= 0.78 ? 4 : q >= 0.6 ? 3 : q >= 0.45 ? 2 : 1;
+    const level = q >= 0.78 ? 4 : q >= 0.6 ? 3 : q >= 0.55 ? 2 : 0;
     return { score: rand() < 0.15 ? 0.5 : level };
   }
   if (req.type === 'value') {

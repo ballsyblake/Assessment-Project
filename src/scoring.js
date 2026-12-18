@@ -10,7 +10,6 @@
 import { applicable, framework, frameworkFor } from './catalog.js';
 
 export const THRESHOLDS = framework.thresholds;
-const LEVELS = ['Not rated', 'Development Committed', 'Bronze', 'Silver', 'Gold', 'Platinum'];
 const r1 = (x) => Math.round(x * 10) / 10;
 export const ON_NOTICE = 0.5;
 export const thresholdLabel = (code) =>
@@ -84,7 +83,9 @@ export function computeResult({ reqs, club, items, finals, prior, sections = nul
   const pctExact = totals.max ? (totals.points / totals.max) * 100 : 0;
   const scoreRating = ratingFor(pctExact, club.tier);
   const adj = shieldAdjustment(thresholds);
-  const ruleRating = adj.downgrade && LEVELS.includes(scoreRating) ? LEVELS[Math.max(0, LEVELS.indexOf(scoreRating) - adj.downgrade)] : scoreRating;
+  // Downgrades step down the club's own tier ladder (Tier 1 has no Development Committed).
+  const ladder = [fw.belowRating ?? 'Not rated', ...fw.thresholds.map((t) => t.rating).reverse()];
+  const ruleRating = adj.downgrade && ladder.includes(scoreRating) ? ladder[Math.max(0, ladder.indexOf(scoreRating) - adj.downgrade)] : scoreRating;
   const rating = override?.rating ?? ruleRating;
 
   // Top 5 lists: strengths = full marks, highest weighting first; improve = most points missed.

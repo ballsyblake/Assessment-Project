@@ -24,10 +24,6 @@
   },
   {
    "rating": "Bronze",
-   "min": 45
-  },
-  {
-   "rating": "Development Committed",
    "min": 55
   }
  ],
@@ -1904,7 +1900,8 @@
   },
   {
    "code": 1,
-   "label": "Development Committed Met"
+   "label": "Development Committed Met (2026 level)",
+   "retired": true
   },
   {
    "code": 0.5,

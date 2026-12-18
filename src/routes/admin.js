@@ -28,7 +28,7 @@ const STATE = {
   scoring: ['b-muted', 'Scoring in progress'], unassigned: ['b-warn', 'Not assigned'],
 };
 const METHOD = { agreed: 'Both agreed', single: 'Single assessor', third: 'Third assessor', admin: 'Admin override', review: 'Changed after review' };
-const scoreField = (x) => (x.type === 'threshold' ? html`<select name="score" required><option value="">Outcome...</option>${(framework.thresholdOutcomes ?? []).map((o) => html`<option value="${o.code}">${o.label}</option>`)}</select>`
+const scoreField = (x) => (x.type === 'threshold' ? html`<select name="score" required><option value="">Outcome...</option>${(framework.thresholdOutcomes ?? []).filter((o) => !o.retired).map((o) => html`<option value="${o.code}">${o.label}</option>`)}</select>`
   : x.type === 'yesno' ? html`<select name="score" required><option value="1">Met</option><option value="0">Not met</option></select>`
   : html`<input type="number" name="score" step="0.1" min="0" max="${x.max_score}" required placeholder="Score" style="width:72px">`);
 

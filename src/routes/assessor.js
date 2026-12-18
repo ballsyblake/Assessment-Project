@@ -410,7 +410,7 @@ function scoreInputs(q, crit, mine, enabled, formId = 'scoreform', suggested = n
   }
   if (q.type === 'threshold') {
     return html`<label class="small">Shield threshold outcome<br><select name="s_${q.id}" ${raw(f)} ${dis}><option value=""></option>
-      ${(fw.thresholdOutcomes ?? []).map((o) => html`<option value="${o.code}" ${mine && num(mine.score) === Number(o.code) ? 'selected' : ''}>${o.label}</option>`)}</select></label>
+      ${(fw.thresholdOutcomes ?? []).filter((o) => !o.retired).map((o) => html`<option value="${o.code}" ${mine && num(mine.score) === Number(o.code) ? 'selected' : ''}>${o.label}</option>`)}</select></label>
       <div class="small muted">${fw.thresholdRule?.description ?? ''}</div>`;
   }
   if (q.type === 'yesno') {

@@ -70,7 +70,7 @@ async function fillAll(page) {
   for (const el of await page.locator('input[name^=s_]:not([disabled]), input[name^=v_]:not([disabled])').all()) {
     if (!(await el.inputValue())) await el.fill('2');
   }
-  for (const el of await page.locator('select[name^=s_]:not([disabled])').all()) await el.selectOption('1');
+  for (const el of await page.locator('select[name^=s_]:not([disabled])').all()) await el.selectOption({ index: 1 });
   if (await page.locator('button:has-text("Save my scores")').count()) await go(page, 'button:has-text("Save my scores")');
 }
 
@@ -137,7 +137,7 @@ await shot(third, 'assessor-my-work');
 await go(third, third.locator('tr', { hasText: itemCode }).filter({ hasText: 'Awaiting your decision' }).locator('a', { hasText: 'Open' }));
 expect((await third.locator('.stat').count()) === 2, 'third assessor sees both scores and comments');
 await shot(third, 'third-assessment');
-if (await third.locator('select[name^=s_]').count()) await third.locator('select[name^=s_]').selectOption('1');
+if (await third.locator('select[name^=s_]').count()) await third.locator('select[name^=s_]').selectOption({ index: 1 });
 else await third.locator('input[name^=s_]').fill('2.5');
 await third.locator('textarea').fill('Certificates confirm the higher qualification; second assessor missed the upgrade.');
 await go(third, 'button:has-text("Record decision")');
